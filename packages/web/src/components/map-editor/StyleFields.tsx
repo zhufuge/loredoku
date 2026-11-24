@@ -89,15 +89,41 @@ export function NumberField({
 export function Row({
   label,
   hint,
+  htmlFor,
+  layout = 'inline',
   children,
 }: {
   label: string;
   hint?: string;
+  /** 标签点一下就把焦点送进控件；只有带 id 的控件才给。 */
+  htmlFor?: string;
+  /** `inline` = 抽屉里的「标签 ⋯ 控件」；`page` = 页内数值表的定宽标签列， 一列标签一列控件，控件不再右对齐到卡片边上。 */
+  layout?: 'inline' | 'page';
   children: ReactNode;
 }): JSX.Element {
+  if (layout === 'page') {
+    /** 页内数值表：标签一列、控件一列。字段说明挂在控件外框的 `title` 上， 不再每行挂一枚问号 —— 三十枚问号本身就是噪音，说明仍然随手可得。 */
+    return (
+      <div className="grid grid-cols-[minmax(5.5rem,9rem)_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+        <Label
+          htmlFor={htmlFor}
+          className="flex items-center whitespace-nowrap text-xs font-normal text-muted-foreground"
+        >
+          <span>{label}</span>
+        </Label>
+        <div title={hint} className="min-w-0">
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-      <Label className="flex items-center whitespace-nowrap text-2xs font-normal text-muted-foreground">
+      <Label
+        htmlFor={htmlFor}
+        className="flex items-center whitespace-nowrap text-2xs font-normal text-muted-foreground"
+      >
         <span>{label}</span>
         {hint ? <Hint text={hint} /> : null}
       </Label>

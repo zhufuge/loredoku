@@ -107,7 +107,7 @@ export function GameMarksCard({ theme }: { theme: Theme }): JSX.Element {
 
   return (
     <Card className="space-y-3 px-4 py-4">
-      <CardHead title="操作提示" />
+      <CardHead title="操作提示" note="改动即时保存" />
       <ul className="divide-y divide-border">
         {row(
           'mark',

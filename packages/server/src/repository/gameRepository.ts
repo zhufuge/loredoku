@@ -61,6 +61,24 @@ export async function getGameRowBySlug(slug: string): Promise<GameRowWithPuzzle 
   >;
 }
 
+/** v0.12.1：主题页删难度档前的「在用检查」—— 这一档下还有几关活着（软删的不算）。 档位是关卡落库时记住的数字，删掉档位不会改写存量关卡，但新部署这一档会被拒； 所以在删档这一刻把「还有几关」说清楚，比事后在部署时报错好。 */
+export async function countLiveGamesByDifficulty(
+  themeId: number,
+  levels: number[],
+): Promise<Map<number, number>> {
+  if (levels.length === 0) return new Map();
+  const rows = (await liveQuery()
+    .where('pz.theme_id', themeId)
+    .whereIn('g.difficulty', levels)
+    .select('g.difficulty')
+    .groupBy('g.difficulty')
+    .count<Array<{ difficulty: number; count: string }>>({ count: '*' })) as Array<{
+    difficulty: number;
+    count: string;
+  }>;
+  return new Map(rows.map((row) => [Number(row.difficulty), Number(row.count)]));
+}
+
 /** v0.8.0（docs/v0.8.0.md §11.1）：资源包的取材 —— 某个主题下**已上线**的游戏。 `games` 自己不存 `theme_id`（§3.1：主题只挂在四个内容表上），所以走 `join puzzles.theme_id`。排序与列表同一条规矩（v0.8.3）：`sort_weight` 升序、 同权重按 `slug` —— 包里那一份和界面上那一份顺序一致，作者排好的先后在包外层也成立（有合辑时调用方仍按合辑的 `sort_order` 重排）。 */
 export async function listGameRowsByTheme(themeId: number): Promise<GameRowWithPuzzle[]> {
   return (await liveQuery()

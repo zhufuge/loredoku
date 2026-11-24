@@ -63,11 +63,12 @@ export function useCreateTheme() {
   });
 }
 
-export function useUpdateTheme(code: string) {
+/** 带分区名的保存回音：这一页有六块，一律「已保存」等于没说是哪一块存的。 */
+export function useUpdateTheme(code: string, label?: string) {
   return useThemeMutation(
     (payload: UpdateThemePayload) => themesApi.update(code, payload),
-    '已保存',
-    '保存失败',
+    label ? `${label}已保存` : '已保存',
+    label ? `${label}保存失败` : '保存失败',
   );
 }
 

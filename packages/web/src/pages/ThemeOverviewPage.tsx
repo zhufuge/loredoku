@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { ThemeCounts } from '@loredoku/shared';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -13,6 +14,21 @@ import { ThemeStyleSection } from '@/components/theme-overview/ThemeStyleSection
 import { DifficultyTiersSection } from '@/components/theme-overview/DifficultyTiersSection';
 import { GameListTextsCard } from '@/components/theme-overview/GameListTextsCard';
 import { DeleteThemeDialog } from '@/components/theme-overview/DeleteThemeDialog';
+import {
+  ThemeSaveSpine,
+  ThemeSectionsProvider,
+  useThemeSections,
+} from '@/components/theme-overview/ThemeSections';
+import { EditorUnsavedLeaveDialog } from '@/components/map-editor/EditorShell';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { SETTINGS_THEMES_PATH, type ModuleKey } from '@/lib/workspace';
 import { MODULE_ICONS } from '@/lib/moduleIcons';
 
@@ -44,6 +60,31 @@ export function ThemeOverviewPage(): JSX.Element {
   const workspace = useWorkspace();
   const theme = workspace?.theme ?? null;
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('overview');
+  const sections = useThemeSections();
+  const dirtyCount = Object.values(sections.entries).filter((entry) => entry.dirty).length;
+  const leaveGuard = useUnsavedChangesGuard(dirtyCount > 0);
+
+  /** 目录跟上滚动：没有它，六段长页里点过的位置一滚就丢。只认贴着页头那一段。 */
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const nodes = SECTIONS.map((entry) => document.getElementById(entry.id)).filter(
+      (node): node is HTMLElement => node !== null,
+    );
+    if (nodes.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) setActiveSection(visible.target.id);
+      },
+      { rootMargin: '-80px 0px -70% 0px' },
+    );
+    for (const node of nodes) observer.observe(node);
+    return () => observer.disconnect();
+  }, [theme?.code]);
 
   useEffect(() => {
     if (theme) document.title = `${theme.name} · 概览 · 格物`;
@@ -58,6 +99,13 @@ export function ThemeOverviewPage(): JSX.Element {
         </Button>
       </section>
     );
+  }
+
+  function discardAll(): void {
+    for (const entry of Object.values(sections.entries)) {
+      if (entry.dirty) entry.handle.discard();
+    }
+    setDiscardOpen(false);
   }
 
   return (
@@ -76,14 +124,23 @@ export function ThemeOverviewPage(): JSX.Element {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
+      <ThemeSectionsProvider registry={sections}>
+        <ThemeSaveSpine entries={sections.entries} onDiscardAll={() => setDiscardOpen(true)} />
+
+        <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
         <nav aria-label="本页分区" className="hidden lg:block">
           <ul className="sticky top-20 space-y-0.5">
             {SECTIONS.map((entry) => (
               <li key={entry.id}>
                 <a
                   href={`#${entry.id}`}
-                  className="block rounded-md px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                  aria-current={activeSection === entry.id ? 'location' : undefined}
+                  className={cn(
+                    'block rounded-md px-3 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    activeSection === entry.id
+                      ? 'bg-accent/60 text-foreground'
+                      : 'text-muted-foreground hover:bg-accent/40 hover:text-foreground',
+                  )}
                 >
                   {entry.label}
                 </a>
@@ -138,13 +195,33 @@ export function ThemeOverviewPage(): JSX.Element {
 
           {/* 玩家侧列表页顶上那两行字：这个主题描述自己关卡时的口气。 */}
           <Card id="texts" className="scroll-mt-24 space-y-3 px-4 py-4">
-            <CardHead title="游戏列表文案" />
+            <CardHead title="游戏列表文案" note="改动即时保存" />
             <GameListTextsCard theme={theme} />
           </Card>
         </div>
-      </div>
+        </div>
+      </ThemeSectionsProvider>
 
       <DeleteThemeDialog theme={theme} open={deleteOpen} onOpenChange={setDeleteOpen} />
+
+      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>放弃这 {dirtyCount} 处改动？</AlertDialogTitle>
+            <AlertDialogDescription>草稿回到上次保存的状态，不会写回主题。</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button variant="outline" onClick={() => setDiscardOpen(false)}>
+              继续编辑
+            </Button>
+            <Button variant="destructive" onClick={discardAll}>
+              放弃
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <EditorUnsavedLeaveDialog guard={leaveGuard} />
     </section>
   );
 }

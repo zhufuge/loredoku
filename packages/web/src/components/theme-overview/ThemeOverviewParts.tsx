@@ -16,21 +16,32 @@ export function FactRow({ label, children }: { label: string; children: ReactNod
 }
 
 /** 清单卡片的头：标题 + 「编辑」。 v0.8.6 §1：**去掉了副标题**，按钮也不再写「编辑缺省风格 / 编辑难度分级」。 按钮写成「编辑」是因为它就贴着那张卡片的 标题 —— 眼睛已经把「编辑」和上面那行字连起来了，再复述一遍主语只是更长。 但**可访问名**不能只有「编辑」：两个同名按钮对屏幕阅读器是灾难，读出来一模一样。 所以视觉文案是「编辑」，`aria-label` 仍是「编辑地图初始样式 / 编辑难度分级」。 v0.8.6 §4：「标记」卡片没有「编辑」这一步（上传 / 移除即时保存），所以 `onEdit` 是可选的 —— 不给就只渲染标题。 */
-export function CardHead({ title, onEdit }: { title: string; onEdit?: () => void }): JSX.Element {
+export function CardHead({
+  title,
+  onEdit,
+  note,
+}: {
+  title: string;
+  onEdit?: () => void;
+  /** 保存方式的签名：「即时保存」的卡片把字挂在这里，免得改完还要找保存键。 */
+  note?: ReactNode;
+}): JSX.Element {
   return (
     <div className="flex items-start justify-between gap-4">
       <h3 className="font-kai text-base leading-tight">{title}</h3>
-      {onEdit ? (
-        <Button
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          aria-label={`编辑${title}`}
-          onClick={onEdit}
-        >
-          编辑
-        </Button>
-      ) : null}
+      <div className="flex shrink-0 items-center gap-2">
+        {note ? <span className="text-2xs text-muted-foreground">{note}</span> : null}
+        {onEdit ? (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`编辑${title}`}
+            onClick={onEdit}
+          >
+            编辑
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

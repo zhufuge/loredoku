@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_MAP_STYLE, type Theme } from '@loredoku/shared';
 import { ThemeOverviewPage } from './ThemeOverviewPage';
@@ -80,11 +80,11 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
       href: (module: string) => `/hlm/${module}`,
     };
     act(() => {
-      root.render(
-        <MemoryRouter initialEntries={['/hlm/overview']}>
-          <ThemeOverviewPage />
-        </MemoryRouter>,
+      const router = createMemoryRouter(
+        [{ path: '/hlm/overview', element: <ThemeOverviewPage /> }],
+        { initialEntries: ['/hlm/overview'] },
       );
+      root.render(<RouterProvider router={router} />);
     });
   }
 
@@ -175,7 +175,7 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
   });
 
   /** v0.8.6 §1：方格大小从清单里拿掉了，「恢复默认」就不能再顺手把它拨回 `null`。 作者看不见那一项，也改不到它 —— 那它就不该被改掉。 */
-  it('恢复默认只动清单上的字段，方格大小原样写回', async () => {
+  it('填入默认值只动清单上的字段，方格大小原样写回', async () => {
     render({
       ...themeRef,
       data: {
@@ -187,7 +187,7 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
         },
       },
     });
-    act(() => button('恢复默认')?.click());
+    act(() => button('填入默认值')?.click());
     await act(async () => saveButton(document.querySelector('#style'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as {
@@ -275,16 +275,48 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
   });
 
   /** 「恢复内置五档」不是写一份和内置一模一样的数组 —— 它把 `difficultyLevels` 这个键**删掉**，回到「没配过」。以后内置改了，这类主题跟着改。 */
-  it('恢复内置五档后保存，payload 里没有 difficultyLevels 这个键', async () => {
+  it('换回内置五档后保存，payload 里没有 difficultyLevels 这个键', async () => {
     render({
       ...themeRef,
       data: { version: 1, difficultyLevels: [{ level: 1, label: '热身' }] },
     });
-    act(() => button('恢复内置五档')?.click());
+    act(() => button('换回内置五档')?.click());
     await act(async () => saveButton(document.querySelector('#tiers'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
     expect('difficultyLevels' in payload.data).toBe(false);
+  });
+
+  it('删档先确认：保留不动，确认才从草稿里拿掉', () => {
+    render();
+    const names = (): number =>
+      document.querySelectorAll('#tiers input[aria-label$="档名称"]').length;
+    expect(names()).toBe(5);
+
+    act(() => button('删除这一档')?.click());
+    expect(text()).toContain('删除「第 1 档 · 极简」？');
+    act(() => button('保留')?.click());
+    expect(names()).toBe(5);
+
+    act(() => button('删除这一档')?.click());
+    const dialog = document.querySelector('[role="alertdialog"]');
+    const confirm = Array.from(dialog?.querySelectorAll('button') ?? []).find(
+      (node) => node.textContent?.trim() === '删除',
+    );
+    act(() => confirm?.click());
+    expect(names()).toBe(4);
+    expect(text()).toContain('处未保存');
+  });
+
+  it('名称为空：分区里直接标出来，保存全部被拦下', () => {
+    render();
+    const input = document.querySelector<HTMLInputElement>('#theme-name');
+    expect(input).not.toBeNull();
+    type(input as HTMLInputElement, '');
+
+    expect(text()).toContain('名称不能为空');
+    expect(saveButton(document.querySelector('#info'))?.disabled).toBe(true);
+    expect(button('保存全部')?.disabled).toBe(true);
   });
 
   /** **操作提示**这一张卡把五项并到一起（标记 / 清除 / 回退 / 提交 / 圆环）。 这几条钉的是数据契约而不是排版：哪一项配了、页面就拿那项的地址去画， 点上传 / 移除就直接发请求（即时保存，没有「编辑 → 保存」那一层）。 */
@@ -484,5 +516,42 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
       (node) => node.textContent?.trim() === '删除',
     ) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
+  });
+
+  /** v0.12.1：两处分区各改一点 → 顶上脊线报数，保存全部依次写回。 */
+  it('未保存脊线：报出脏分区，保存全部逐区写回', async () => {
+    render();
+
+    type(document.querySelector('#theme-name') as HTMLInputElement, '金陵');
+    type(document.querySelector('#theme-style-gridSeparator\\.width') as HTMLInputElement, '6');
+
+    expect(text()).toContain('2 处未保存');
+    expect(text()).toContain('基本信息');
+    expect(text()).toContain('地图初始样式');
+
+    await act(async () => button('保存全部')?.click());
+
+    expect(updateMutate).toHaveBeenCalledTimes(2);
+  });
+
+  /** 放弃全部是唯一的破坏性动作，先问一句，再回草稿。 */
+  it('放弃全部：弹确认，确认后草稿回到上次保存的值', async () => {
+    render();
+
+    const name = document.querySelector('#theme-name') as HTMLInputElement;
+    type(name, '金陵');
+    expect(text()).toContain('1 处未保存');
+
+    act(() => button('放弃全部')?.click());
+    expect(text()).toContain('放弃这 1 处改动？');
+
+    const confirm = Array.from(document.querySelectorAll('button')).find(
+      (node) => node.textContent?.trim() === '放弃',
+    ) as HTMLButtonElement;
+    await act(async () => confirm.click());
+
+    expect(name.value).toBe('红楼梦');
+    expect(text()).not.toContain('处未保存');
+    expect(updateMutate).not.toHaveBeenCalled();
   });
 });

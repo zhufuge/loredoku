@@ -2138,6 +2138,17 @@ describe('难度分级由主题定义 (v0.8.3)', () => {
     expect(rejected.status).toBe(400);
     expect(rejected.body.code).toBe(ErrorCode.VALIDATION_FAILED);
     expect(rejected.body.message).toContain('不是这个主题的难度分级');
+
+    // v0.12.1：删一档之前先数活着的关 —— 它们仍记着这个数字，删了以后再也部署不出去。
+    const blocked = await api
+      .patch(`/api/themes/${THEME_CODE}`)
+      .send({ data: { version: 1, difficultyLevels: [{ level: 1, label: '热身' }] } });
+    expect(blocked.status).toBe(400);
+    expect(blocked.body.message).toContain('第 2 档「地狱」（1 关）');
+
+    // 只改名字不带 data：不经过删档检查。
+    const renamed = await api.patch(`/api/themes/${THEME_CODE}`).send({ name: '分级测试主题2' });
+    expect(renamed.status).toBe(200);
   });
 });
 

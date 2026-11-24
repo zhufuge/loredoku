@@ -9,6 +9,7 @@ import { FormField, FormGrid } from '@/components/ui/form-section';
 import { useUpdateTheme } from '@/hooks/useThemes';
 import { fontFamilyLabel, fontFamilyOptions } from '@/lib/fonts';
 import { CardHead } from './ThemeOverviewParts';
+import { useThemeSection } from './ThemeSections';
 
 /** 选色的起点。石青是浅色下的 `--primary`，第一次按下取色器就从这里开始 —— 它不是「默认识别色」，只是不让取色器从一个随机黑开始。 */
 const ACCENT_FALLBACK = '#326385';
@@ -21,7 +22,7 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
   const [accent, setAccent] = useState<string | null>(theme.data.accent ?? null);
   /** 空串 = 写这个键：列表页标题回落到页面自己的衬线。 */
   const [fontFamily, setFontFamily] = useState(theme.data.fontFamily ?? '');
-  const update = useUpdateTheme(theme.code);
+  const update = useUpdateTheme(theme.code, '基本信息');
 
   // 主题在别处更新（或保存成功回来）时，草稿重新对齐。
   useEffect(() => {
@@ -71,12 +72,23 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
     fontOptions.push({ value: fontFamily, label: `${fontFamilyLabel(fontFamily)}（当前）` });
   }
 
+  useThemeSection(
+    'info',
+    '基本信息',
+    { dirty, blocked: name.trim().length === 0 },
+    submit,
+    restore,
+  );
+
   return (
     <Card id="info" className="scroll-mt-24 space-y-4 px-4 py-4">
       <CardHead title="基本信息" />
       <FormGrid>
         <FormField label="名称" htmlFor="theme-name">
           <Input id="theme-name" value={name} onChange={(event) => setName(event.target.value)} />
+          {name.trim().length === 0 ? (
+            <p className="text-2xs text-destructive">名称不能为空</p>
+          ) : null}
         </FormField>
         <FormField label="编码">
           <span className="flex h-10 items-center font-mono text-xs text-muted-foreground">
@@ -132,7 +144,7 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
                 </option>
               ))}
             </Select>
-            <span className="block text-2xs text-muted-foreground/80">
+            <span className="block text-xs text-muted-foreground">
               预览：
               <span style={{ fontFamily: fontFamilyStack(fontFamily || 'serif') }}>{theme.name}</span>
             </span>
@@ -148,16 +160,19 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
           disabled={!dirty || update.isPending}
           onClick={restore}
         >
-          还原
+          还原草稿
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          disabled={!dirty || name.trim().length === 0 || update.isPending}
-          onClick={() => void submit()}
-        >
-          {update.isPending ? '保存中…' : '保存'}
-        </Button>
+        <div className="flex items-center gap-3">
+          {dirty ? <span className="text-2xs text-muted-foreground">有未保存的改动</span> : null}
+          <Button
+            type="button"
+            size="sm"
+            disabled={!dirty || name.trim().length === 0 || update.isPending}
+            onClick={() => void submit()}
+          >
+            {update.isPending ? '保存中…' : '保存'}
+          </Button>
+        </div>
       </div>
     </Card>
   );

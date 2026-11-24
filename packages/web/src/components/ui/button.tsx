@@ -7,7 +7,9 @@ const buttonBase =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50';
 
 const buttonVariantClasses = {
-  default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+  /** 禁用时退成中性灰而不是「半亮的石青」——深色下 opacity-50 的主色仍像亮着的。 */
+  default:
+    'bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground',
   destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover',
   outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
   secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',

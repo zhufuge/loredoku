@@ -6,6 +6,7 @@ import {
   collectPuzzleThemeRefs,
   dedupeThemeRefs,
   findOutOfScopeRefs,
+  resolveDifficultyTiers,
   type CreateThemeInput,
   type MapStyle,
   type Theme,
@@ -19,6 +20,7 @@ import {
   type ThemeVerdict,
 } from '@loredoku/shared';
 import * as repo from '../repository/themeRepository';
+import * as gameRepo from '../repository/gameRepository';
 import { AppError } from '../utils/AppError';
 import {
   processMarkImage,
@@ -77,10 +79,41 @@ export async function createTheme(input: CreateThemeInput): Promise<Theme> {
 }
 
 export async function updateTheme(code: string, input: UpdateThemeInput): Promise<Theme> {
-  const id = await repo.idOfCode(code);
-  if (id === undefined) throw AppError.notFound('主题不存在');
+  const existing = await repo.findByCode(code);
+  if (!existing) throw AppError.notFound('主题不存在');
+  const id = Number(existing.id);
+  if (input.data) {
+    await assertRemovedTiersUnused(
+      id,
+      (existing.data ?? undefined) as Partial<ThemeData> | undefined,
+      input.data,
+    );
+  }
   await repo.updateTheme(id, input);
   return getTheme(code);
+}
+
+/** 删掉一档，库里那些关仍记着它的数字 —— 不拦，新部署这一档却会被 `resolveDifficulty` 拒掉。 所以在写回主题之前先数一遍：还有活的关用着就不让删，并说清楚是哪一档、几关。 */
+async function assertRemovedTiersUnused(
+  themeId: number,
+  previous: Partial<ThemeData> | undefined,
+  next: ThemeData,
+): Promise<void> {
+  const before = resolveDifficultyTiers(previous?.difficultyLevels);
+  const afterLevels = new Set(resolveDifficultyTiers(next.difficultyLevels).map((tier) => tier.level));
+  const removed = before.filter((tier) => !afterLevels.has(tier.level));
+  if (removed.length === 0) return;
+  const counts = await gameRepo.countLiveGamesByDifficulty(
+    themeId,
+    removed.map((tier) => tier.level),
+  );
+  const used = removed
+    .map((tier) => ({ tier, count: counts.get(tier.level) ?? 0 }))
+    .filter((entry) => entry.count > 0);
+  if (used.length === 0) return;
+  throw AppError.validation(
+    `这些难度档还有关卡在用：${used.map(({ tier, count }) => `第 ${tier.level} 档「${tier.label}」（${count} 关）`).join('、')}。先到部署页把那些关换到别的档，或保留这一档。`,
+  );
 }
 
 /** Raised when `POST /api/themes/:code/mark` arrives without a file part. */
