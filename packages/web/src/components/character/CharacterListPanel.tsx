@@ -19,11 +19,11 @@ export function CharacterListPanel({
   return (
     // FIX-O09 (docs/v0.5.4.md §5.2): same corner fix as the item list — the
     // square scroller is clipped to the rounded frame.
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden rounded-lg border lg:h-full">
       <VirtualList
         count={characters.length}
         rowHeight={LIST_ROW_HEIGHT}
-        className="divide-y"
+        className="divide-y lg:[--virtual-list-height:100%]"
         renderRow={(index) => {
           const character = characters[index];
           if (!character) return null;

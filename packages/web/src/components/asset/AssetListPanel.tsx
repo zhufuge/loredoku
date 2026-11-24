@@ -28,11 +28,11 @@ export function AssetListPanel({ assets, selectedId, onSelect }: AssetListPanelP
     // FIX-O09 (docs/v0.5.4.md §5.2): `overflow-hidden` clips the scrollbar and
     // the row highlights to the frame's rounded corners — the viewport itself
     // is a plain square scroller and used to poke past them.
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden rounded-lg border lg:h-full">
       <VirtualList
         count={assets.length}
         rowHeight={LIST_ROW_HEIGHT}
-        className="divide-y"
+        className="divide-y lg:[--virtual-list-height:100%]"
         renderRow={(index) => {
           const asset = assets[index];
           const look = asset?.variants[0];

@@ -340,8 +340,10 @@ v0.7.14 的题面一度是压在画布上的浮纸，专门占了一档 `gameBri
 - **资源 / 角色**：同页主从，两页共用同一句 `grid gap-6 lg:grid-cols-[340px_1fr]` ——
   左 340px 列表（`space-y-3`：搜索 → 筛选 → 列表），右侧自适应详情（`Card p-6`，唯一
   用 `p-6` 的卡片，因为它是表单页），窄屏自动堆叠。两页左栏的筛选控件都是 `w-auto`。
-  左栏在 `lg` 起 `sticky top-20 max-h-[calc(100dvh-6rem)] self-start overflow-y-auto`：
-  它是目录，右栏才是正在写的那一页纸，纸往下翻时目录不该跟着走（v0.12.1）。
+  左栏在 `lg` 起 `sticky top-20 h-[calc(100dvh-6.5rem)] self-start`，用 `flex flex-col`
+  把搜索与筛选钉在顶部、列表区 `min-h-0 flex-1` 自己滚 —— 高度撑到视口底再留 24px 间隙；
+  它是目录，右栏才是正在写的那一页纸，纸往下翻时目录不该跟着走（v0.12.1）。列表是
+  `VirtualList`，`lg` 起用 `--virtual-list-height: 100%` 填满列表区（窄屏仍是 480px 固定视口）。
 - **详情表单的分节**（v0.12.1）：右栏用 `FormSection`（标题 + 1px 下边框 + 可选说明 /
   右侧动作）切段，段内 `FormGrid` 两列（`md` 起；长字段 `wide` 跨两列），字段用
   `FormField`（12px muted 标签 + 控件），动作按 `FormActions` 收到右下方。资源页三段

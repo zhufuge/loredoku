@@ -71,7 +71,7 @@ export function VirtualList({
     <div
       ref={viewportRef}
       className={cn('overflow-y-auto', className)}
-      style={{ height }}
+      style={{ height: 'var(--virtual-list-height, 480px)' }}
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       data-testid="virtual-list"
       data-rendered-count={endIndex - startIndex}

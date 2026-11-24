@@ -176,8 +176,8 @@ export function AssetsPage(): JSX.Element {
 
       <div className="space-y-4">
         <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-          {/* v0.12.1：左栏是目录 —— 粘在视口里自己滚，右侧表纸滚过它时不带着一起走。 */}
-          <div className="space-y-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+          {/* v0.12.1：左栏是目录 —— 粘在视口里，高度撑到视口底（留 24px 间隙），列表自己滚。 */}
+          <div className="flex flex-col gap-3 lg:sticky lg:top-20 lg:h-[calc(100dvh-6.5rem)] lg:self-start">
             <SearchInput
               value={keywordInput}
               onValueChange={setKeywordInput}
@@ -206,7 +206,7 @@ export function AssetsPage(): JSX.Element {
                 <option value="inactive">仅停用</option>
               </Select>
             </div>
-            {renderList()}
+            <div className="min-h-0 flex-1">{renderList()}</div>
           </div>
 
           <Card className="p-6">
