@@ -70,3 +70,24 @@ export function isEmptyCell(cell: DraftCell | undefined): boolean {
   if (!cell) return true;
   return !cell.background && !cell.decoration && !cell.item && !cell.itemRef;
 }
+
+/**
+ * v0.12.1：这一格放的正好是这件资源 / 这个形态？放置工具据此把「再点一次」解释成拿掉，
+ * 而不是覆盖 —— 点错一下不用换橡皮擦。
+ */
+export function matchesPlacement(
+  cells: CellMap,
+  x: number,
+  y: number,
+  layer: EraseLayer,
+  assetId: number,
+  variantId: number | undefined,
+): boolean {
+  const same = (slot: { assetId: number; variantId?: number } | undefined): boolean =>
+    slot?.assetId === assetId && slot.variantId === variantId;
+  if (layer === 'item') {
+    const anchor = findItemAnchor(cells, x, y);
+    return anchor !== null && same(anchor.item);
+  }
+  return same(cells.get(cellKey(x, y))?.[layer]);
+}

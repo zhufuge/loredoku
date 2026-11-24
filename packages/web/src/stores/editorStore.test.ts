@@ -630,3 +630,44 @@ describe('moveItem（v0.12.0 拖动已放置物品）', () => {
     expect(store().cells.get('2,2')?.item?.assetId).toBe(5);
   });
 });
+
+describe('removePlacementAt（v0.12.1 放置工具点第二下拿掉）', () => {
+  it('同格同一件：拿掉那层，别层不跟着陪葬', () => {
+    store().placeBackground(7, 41, 0, 0);
+    store().placeDecoration(9, 42, 0, 0);
+    store().placeItem({ assetId: 5, variantId: 1, w: 1, h: 1 }, 0, 0);
+
+    expect(store().removePlacementAt(0, 0, 'item', 5, 1)).toBe(true);
+    expect(store().cells.get('0,0')).toEqual({
+      background: { assetId: 7, variantId: 41 },
+      decoration: { assetId: 9, variantId: 42 },
+    });
+
+    expect(store().removePlacementAt(0, 0, 'decoration', 9, 42)).toBe(true);
+    expect(store().cells.get('0,0')).toEqual({ background: { assetId: 7, variantId: 41 } });
+
+    expect(store().removePlacementAt(0, 0, 'background', 7, 41)).toBe(true);
+    expect(store().cells.has('0,0')).toBe(false);
+  });
+
+  it('多格物品：点脚位任意一格都拿掉整套，空占位一并清掉', () => {
+    store().placeItem({ assetId: 5, variantId: 1, w: 2, h: 2 }, 0, 0);
+
+    expect(store().removePlacementAt(1, 1, 'item', 5, 1)).toBe(true);
+    expect(store().cells.size).toBe(0);
+  });
+
+  it('形态或资源对不上时不动，也不留撤销步', () => {
+    store().placeItem({ assetId: 5, variantId: 1, w: 1, h: 1 }, 0, 0);
+    store().placeBackground(7, 41, 0, 0);
+    const past = store().past.length;
+
+    expect(store().removePlacementAt(0, 0, 'item', 5, 2)).toBe(false);
+    expect(store().removePlacementAt(0, 0, 'item', 6, 1)).toBe(false);
+    expect(store().removePlacementAt(0, 0, 'background', 7, 99)).toBe(false);
+    expect(store().removePlacementAt(3, 3, 'background', 7, 41)).toBe(false);
+    expect(store().past).toHaveLength(past);
+  });
+});
+
+

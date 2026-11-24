@@ -26,6 +26,7 @@ import { Select } from '@/components/ui/select';
 import { useDeleteAsset, useAssetUsages, useAssets } from '@/hooks/useAssets';
 import { LoredokuTick } from '@/components/common/LoredokuLoader';
 import { sortByName } from '@/lib/nameOrder';
+import { readSelection, writeSelection } from '@/lib/selectionCache';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
 type TypeFilter = 'all' | AssetType;
@@ -46,7 +47,13 @@ export function AssetsPage(): JSX.Element {
   const themeCode = workspace?.themeCode ?? null;
   const [searchParams, setSearchParams] = useSearchParams();
   const initialId = searchParams.get('id');
-  const [selectedId, setSelectedId] = useState<number | null>(initialId ? Number(initialId) : null);
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    if (initialId !== null) {
+      const id = Number(initialId);
+      if (Number.isInteger(id)) return id;
+    }
+    return themeCode ? readSelection('assets', themeCode) : null;
+  });
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Asset | null>(null);
 
@@ -91,6 +98,12 @@ export function AssetsPage(): JSX.Element {
       }
     }
   }, [assets, searchParams, selectedId]);
+
+  // v0.12.1：记住上次选中的资源，切页回来直接回到它。
+  useEffect(() => {
+    if (selectedId === null || !themeCode) return;
+    writeSelection('assets', themeCode, selectedId);
+  }, [selectedId, themeCode]);
 
   const selectedAsset = assets?.find((asset) => asset.id === selectedId) ?? null;
 
@@ -157,7 +170,14 @@ export function AssetsPage(): JSX.Element {
       );
     }
 
-    return <AssetListPanel assets={assets} selectedId={selectedId} onSelect={selectAsset} />;
+    return (
+      <AssetListPanel
+        assets={assets}
+        selectedId={selectedId}
+        initialScrollIndex={assets.findIndex((asset) => asset.id === selectedId)}
+        onSelect={selectAsset}
+      />
+    );
   }
 
   return (

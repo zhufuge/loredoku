@@ -25,6 +25,7 @@ import { ScopedEmpty } from '@/components/theme/ScopedEmpty';
 import { useCharacterUsages, useCharacters, useDeleteCharacter } from '@/hooks/useCharacters';
 import { LoredokuTick } from '@/components/common/LoredokuLoader';
 import { sortByName } from '@/lib/nameOrder';
+import { readSelection, writeSelection } from '@/lib/selectionCache';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
 
@@ -37,7 +38,13 @@ export function CharactersPage(): JSX.Element {
   const themeCode = workspace?.themeCode ?? null;
   const [searchParams, setSearchParams] = useSearchParams();
   const initialId = searchParams.get('id');
-  const [selectedId, setSelectedId] = useState<number | null>(initialId ? Number(initialId) : null);
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    if (initialId !== null) {
+      const id = Number(initialId);
+      if (Number.isInteger(id)) return id;
+    }
+    return themeCode ? readSelection('characters', themeCode) : null;
+  });
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Character | null>(null);
 
@@ -81,6 +88,12 @@ export function CharactersPage(): JSX.Element {
       }
     }
   }, [characters, searchParams, selectedId]);
+
+  // v0.12.1：记住上次选中的角色，切页回来直接回到它。
+  useEffect(() => {
+    if (selectedId === null || !themeCode) return;
+    writeSelection('characters', themeCode, selectedId);
+  }, [selectedId, themeCode]);
 
   const selectedCharacter = characters?.find((character) => character.id === selectedId) ?? null;
 
@@ -149,6 +162,7 @@ export function CharactersPage(): JSX.Element {
       <CharacterListPanel
         characters={characters}
         selectedId={selectedId}
+        initialScrollIndex={characters.findIndex((character) => character.id === selectedId)}
         onSelect={selectCharacter}
       />
     );

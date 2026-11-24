@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 interface CharacterListPanelProps {
   characters: Character[];
   selectedId: number | null;
+  /** 首帧滚到这一行，用于恢复上次选中。 */
+  initialScrollIndex?: number;
   onSelect: (id: number) => void;
 }
 
@@ -14,6 +16,7 @@ interface CharacterListPanelProps {
 export function CharacterListPanel({
   characters,
   selectedId,
+  initialScrollIndex,
   onSelect,
   }: CharacterListPanelProps): JSX.Element {
   return (
@@ -23,6 +26,7 @@ export function CharacterListPanel({
       <VirtualList
         count={characters.length}
         rowHeight={LIST_ROW_HEIGHT}
+        initialScrollIndex={initialScrollIndex}
         className="divide-y lg:[--virtual-list-height:100%]"
         renderRow={(index) => {
           const character = characters[index];

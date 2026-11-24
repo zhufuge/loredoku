@@ -16,7 +16,7 @@ import {
   type RegionStyle,
 } from '@loredoku/shared';
 import { computeLabelCell, coordKey, type Coord } from '@/lib/region';
-import { findItemAnchor, isEmptyCell, itemFootprintKeys, resolveEraseTarget } from '@/lib/erase';
+import { findItemAnchor, isEmptyCell, itemFootprintKeys, matchesPlacement, resolveEraseTarget } from '@/lib/erase';
 import { resolveMapStyle, stripRulerSymbols } from '@/lib/mapStyle';
 import { regionStyleOverride } from '@/lib/regionStyle';
 
@@ -106,6 +106,17 @@ export interface EditorState {
   setItemTransform: (x: number, y: number, patch: ItemTransformOverride) => void;
   /** v0.12.0: 拖动已放置的物品换位置。`from` 可以是脚位任意一格；返回 false 表示没物品或目标出界。一步撤销。 */
   moveItem: (fromX: number, fromY: number, toX: number, toY: number) => boolean;
+  /**
+   * v0.12.1：把这一格里正好是 `assetId` / `variantId` 的那一层拿掉（放置工具点第二下）。
+   * 返回 false 表示那格放的不是这件 —— 调用方应该照常放置。
+   */
+  removePlacementAt: (
+    x: number,
+    y: number,
+    layer: 'background' | 'decoration' | 'item',
+    assetId: number,
+    variantId: number | undefined,
+  ) => boolean;
   eraseAt: (x: number, y: number) => void;
   clearCell: (x: number, y: number) => void;
   clearItemAt: (x: number, y: number) => void;
@@ -307,6 +318,31 @@ export const useEditorStore = create<EditorState>((set, get) => {
             next.cells.set(key, cell);
           }
         }
+      });
+      return true;
+    },
+
+    removePlacementAt: (x, y, layer, assetId, variantId) => {
+      const state = get();
+      if (!matchesPlacement(state.cells, x, y, layer, assetId, variantId)) return false;
+      commit((next) => {
+        if (layer === 'item') {
+          const anchor = findItemAnchor(next.cells, x, y);
+          if (!anchor) return;
+          for (const rawKey of itemFootprintKeys(anchor.item, anchor.x, anchor.y)) {
+            const key = rawKey as CellKey;
+            const cell: DraftCell = { ...next.cells.get(key) };
+            delete cell.item;
+            if (isEmptyCell(cell)) next.cells.delete(key);
+            else next.cells.set(key, cell);
+          }
+          return;
+        }
+        const key = cellKey(x, y);
+        const cell: DraftCell = { ...next.cells.get(key) };
+        delete cell[layer];
+        if (isEmptyCell(cell)) next.cells.delete(key);
+        else next.cells.set(key, cell);
       });
       return true;
     },

@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 interface AssetListPanelProps {
   assets: Asset[];
   selectedId: number | null;
+  /** 首帧滚到这一行，用于恢复上次选中。 */
+  initialScrollIndex?: number;
   onSelect: (id: number) => void;
 }
 
@@ -23,7 +25,12 @@ function variantSummary(asset: Asset): string {
 }
 
 /** v0.5.2 FEAT-M01 (docs/v0.5.2.md §1.3): windowed — only the rows inside the viewport are mounted, so a 1000-asset list no longer fires 1000 thumbnail requests on first paint. v0.5.2 FEAT-M04 (§4): 「阻挡」 is an item-only trait, so the size line only mentions it for `type = 'item'`. */
-export function AssetListPanel({ assets, selectedId, onSelect }: AssetListPanelProps): JSX.Element {
+export function AssetListPanel({
+  assets,
+  selectedId,
+  initialScrollIndex,
+  onSelect,
+}: AssetListPanelProps): JSX.Element {
   return (
     // FIX-O09 (docs/v0.5.4.md §5.2): `overflow-hidden` clips the scrollbar and
     // the row highlights to the frame's rounded corners — the viewport itself
@@ -32,6 +39,7 @@ export function AssetListPanel({ assets, selectedId, onSelect }: AssetListPanelP
       <VirtualList
         count={assets.length}
         rowHeight={LIST_ROW_HEIGHT}
+        initialScrollIndex={initialScrollIndex}
         className="divide-y lg:[--virtual-list-height:100%]"
         renderRow={(index) => {
           const asset = assets[index];

@@ -13,6 +13,7 @@ import {
   HIGHLIGHT_BLUE,
   MAP_LAYER_Z,
   RULER_ACTIVE_FONT_DELTA,
+  resolveAssetVariant,
   resolveVariantFootprint,
   type CellCoord,
   type DraftRegion,
@@ -41,6 +42,7 @@ import {
   MapRegionLabelLayer,
 } from '@/components/map/MapOverlayLayers';
 import { MapRulerStrips } from '@/components/map/MapRulerStrips';
+import { AssetThumbnail } from '@/components/asset/AssetThumbnail';
 import {
   collectBlockingCells,
   collectItemCells,
@@ -158,6 +160,8 @@ type Interaction =
       moved: boolean;
       target: CellCoord | null;
     }
+  /** v0.12.1：选中资源后按着拖，经过的格子逐格落（同一笔里每格只动一次）。 */
+  | { kind: 'place'; visited: Set<string>; w: number; h: number }
   | null;
 
 export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(function EditorCanvas(
@@ -476,6 +480,14 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
           pendingVariant.asset.type,
           pendingVariant.asset.decoration,
         );
+        // v0.12.1：按住拖 = 连续放置；同一笔里每格只动一次，免得来回蹭时反复加减。
+        node.setPointerCapture?.(event.pointerId);
+        interactionRef.current = {
+          kind: 'place',
+          visited: new Set([coordKey(coord.x, coord.y)]),
+          w: size.w,
+          h: size.h,
+        };
         const fitsHere = fits(coord.x, coord.y, size.w, size.h);
         onPlaceItem(coord, size.w, size.h, fitsHere);
         return;
@@ -562,6 +574,20 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
       const key = coordKey(coord.x, coord.y);
       interaction.keys.add(key);
       setBrushCells(Array.from(interaction.keys).map((item) => item.split(',').map(Number) as Coord));
+      return;
+    }
+
+    if (interaction.kind === 'place') {
+      if (!inBounds) return;
+      const key = coordKey(coord.x, coord.y);
+      if (interaction.visited.has(key)) return;
+      interaction.visited.add(key);
+      onPlaceItem(
+        coord,
+        interaction.w,
+        interaction.h,
+        fits(coord.x, coord.y, interaction.w, interaction.h),
+      );
       return;
     }
 
@@ -654,6 +680,29 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
     [cells, assetsById],
   );
   const itemCells = useMemo(() => collectItemCells(cells), [cells]);
+
+  /**
+   * v0.12.1：拖动物品时，原件离开原格跟着鼠标走 —— 渲染时把锚点格的 item 摘掉，
+   * 落点确认（pointerup 提交 moveItem）后才由真实草稿接管。
+   */
+  const itemLayerCells = useMemo(() => {
+    if (!itemDrag) return cells;
+    const key = `${itemDrag.anchor.x},${itemDrag.anchor.y}`;
+    const cell = cells.get(key);
+    if (!cell?.item) return cells;
+    const next = new Map(cells);
+    const clone: DraftCell = { ...cell };
+    delete clone.item;
+    next.set(key, clone);
+    return next;
+  }, [cells, itemDrag]);
+
+  /** 跟着指针的那件物品长什么样（形态优先，取不到就留空）。 */
+  const dragLook = useMemo(() => {
+    if (!itemDrag) return undefined;
+    const asset = assetsById.get(itemDrag.item.assetId);
+    return asset ? resolveAssetVariant(asset, itemDrag.item.variantId) : undefined;
+  }, [assetsById, itemDrag]);
 
   // ---- OPT-902 §2.1~2.4: cursor box + region emphasis + item lift ----
   const hoverEffects = useMemo(
@@ -784,6 +833,21 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
           }}
         />
       ) : null}
+      {itemDrag && hoverPoint && dragLook ? (
+        <div
+          data-testid="item-drag-ghost"
+          className="absolute flex items-center justify-center drop-shadow-lg"
+          style={{
+            left: hoverPoint.x,
+            top: hoverPoint.y,
+            width: itemDrag.item.w * cellSize,
+            height: itemDrag.item.h * cellSize,
+            transform: 'translate(-50%, -50%)',
+          }}
+        >
+          <AssetThumbnail appearance={dragLook} name="" className="h-full w-full" />
+        </div>
+      ) : null}
       {brushCells.map(([x, y]) => (
         <div
           key={`brush-${x}-${y}`}
@@ -858,7 +922,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
 
         <MapGridSeparatorLayer gridSize={gridSize} cellSize={cellSize} style={style} />
         <MapItemLayer
-          cells={cells}
+          cells={itemLayerCells}
           assetsById={assetsById}
           cellSize={cellSize}
           gridSize={gridSize}

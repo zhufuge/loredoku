@@ -7,6 +7,7 @@ import {
   DEFAULT_CELL_SIZE,
   GRID_SIZE_MAX,
   GRID_SIZE_MIN,
+  assetLayerFor,
   mapDraftSchema,
   resolveAssetVariant,
   type DraftRegion,
@@ -36,6 +37,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { EditorCanvas, type EditorCanvasHandle } from '@/components/map-editor/EditorCanvas';
 import { EditorLeftPanel } from '@/components/map-editor/EditorLeftPanel';
+import { MostUsedPanel } from '@/components/map-editor/MostUsedPanel';
 import { EditorToolbar } from '@/components/map-editor/EditorToolbar';
 import { EditorBottomBar } from '@/components/map-editor/EditorBottomBar';
 import { EditorInfoDrawer } from '@/components/map-editor/EditorInfoDrawer';
@@ -72,6 +74,7 @@ import { useEditorShortcuts } from '@/hooks/useEditorShortcuts';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { isInBounds } from '@/lib/grid';
 import { canPlaceAssetOnLayer } from '@/lib/canvasLayers';
+import { readAssetUsage, recordAssetUsage, type AssetUsageEntry } from '@/lib/assetUsage';
 import { infoDrawerOpen, regionFocusSelection } from '@/lib/editorFocus';
 import { resolveEditorInit } from '@/lib/editorInit';
 import type { Coord } from '@/lib/region';
@@ -115,6 +118,18 @@ export function MapEditorPage(): JSX.Element {
   }, [searchParams]);
 
   const editor = useEditorStore();
+
+  /** v0.12.1：最近常用资源（按地图存 localStorage）。放置成功才累加 —— 选中不算使用。 */
+  const [assetUsage, setAssetUsage] = useState<AssetUsageEntry[]>(() => readAssetUsage(id));
+  useEffect(() => {
+    setAssetUsage(readAssetUsage(id));
+  }, [id]);
+
+  /** v0.12.1：从「最近常用」选中的资源不点亮左侧调色板，只同步底部工具栏。 */
+  const [recentPickId, setRecentPickId] = useState<number | null>(null);
+  useEffect(() => {
+    if (editor.selectedAssetId === null) setRecentPickId(null);
+  }, [editor.selectedAssetId]);
 
   const mapQuery = useMapCanvas(id);
   const assetsQuery = useAssets({ isActive: true, themeCode });
@@ -846,8 +861,8 @@ export function MapEditorPage(): JSX.Element {
               assetsRefreshing={assetsQuery.isFetching}
               onRefreshAssets={() => void assetsQuery.refetch()}
               activeLayer={editor.activeLayer}
-              selectedAssetId={editor.selectedAssetId}
-              selectedVariantId={editor.selectedVariantId}
+              selectedAssetId={recentPickId === null ? editor.selectedAssetId : null}
+              selectedVariantId={recentPickId === null ? editor.selectedVariantId : null}
               regions={editor.regions}
               selectedRegionId={editor.selectedRegionId}
               onSetTool={setTool}
@@ -856,6 +871,8 @@ export function MapEditorPage(): JSX.Element {
                 editor.setSelectedItem(null);
               }}
               onSelectAsset={(asset, variant) => {
+                // 从调色板选 = 正常联动，`recentPickId` 清掉后左侧才重新点亮。
+                setRecentPickId(null);
                 // 橡皮擦 / 平移 / 区域都与放置互斥：点资源即回到选择 / 放置。
                 // store 的 setTool 离开区域工具时会一并清掉圈选草稿，所以这条
                 // 打断路径不会留下不能确认也不能取消的半截选区。
@@ -935,7 +952,8 @@ export function MapEditorPage(): JSX.Element {
               }}
               onPlaceItem={(coord, w, h, fitsHere) => {
                 if (!pendingVariant) return;
-                if (!canPlaceAssetOnLayer(pendingVariant.asset, editor.activeLayer)) {
+                const { asset, variant } = pendingVariant;
+                if (!canPlaceAssetOnLayer(asset, editor.activeLayer)) {
                   toast.error('该物品不能放在当前图层');
                   return;
                 }
@@ -944,26 +962,28 @@ export function MapEditorPage(): JSX.Element {
                   toast.error('这个形态占的格子放不下，请换一个位置');
                   return;
                 }
-                if (pendingVariant.asset.type === 'background') {
-                  editor.placeBackground(
-                    pendingVariant.asset.id,
-                    pendingVariant.variant.id,
+                // v0.12.1：点 / 拖到已经放着这件的格子 = 拿掉它，不用换橡皮擦。
+                if (
+                  editor.removePlacementAt(
                     coord.x,
                     coord.y,
-                  );
-                } else if (pendingVariant.asset.decoration) {
+                    assetLayerFor(asset),
+                    asset.id,
+                    variant.id,
+                  )
+                ) {
+                  return;
+                }
+                if (asset.type === 'background') {
+                  editor.placeBackground(asset.id, variant.id, coord.x, coord.y);
+                } else if (asset.decoration) {
                   // 背景修饰恒占 1 格，与背景 / 物品同格共存。
-                  editor.placeDecoration(
-                    pendingVariant.asset.id,
-                    pendingVariant.variant.id,
-                    coord.x,
-                    coord.y,
-                  );
+                  editor.placeDecoration(asset.id, variant.id, coord.x, coord.y);
                 } else {
                   editor.placeItem(
                     {
-                      assetId: pendingVariant.asset.id,
-                      variantId: pendingVariant.variant.id,
+                      assetId: asset.id,
+                      variantId: variant.id,
                       w: w ?? 1,
                       h: h ?? 1,
                     },
@@ -971,6 +991,7 @@ export function MapEditorPage(): JSX.Element {
                     coord.y,
                   );
                 }
+                setAssetUsage(recordAssetUsage(id, asset.id));
               }}
               onMoveItem={(from, to) => {
                 if (!editor.moveItem(from.x, from.y, to.x, to.y)) {
@@ -982,6 +1003,18 @@ export function MapEditorPage(): JSX.Element {
               onRegionEditStroke={strokeRegionCellEditOnCanvas}
               onZoom={editor.setZoom}
               onPan={editor.setPan}
+            />
+
+            <MostUsedPanel
+              assets={assetsQuery.data ?? []}
+              entries={assetUsage}
+              selectedAssetId={editor.selectedAssetId}
+              onPick={(asset) => {
+                setRecentPickId(asset.id);
+                editor.setLayer(assetLayerFor(asset));
+                editor.setSelectedItem(asset.id, asset.variants[0]?.id ?? null);
+                if (editor.activeTool !== 'select') setTool('select');
+              }}
             />
 
             {editor.activeTool === 'region' ? (

@@ -11,6 +11,11 @@ export interface VirtualListProps {
   height?: number;
   /** Extra rows rendered above and below the viewport (smooth scrolling). */
   overscan?: number;
+  /**
+   * v0.12.1：首帧滚到这一行（资源 / 角色页恢复上次选中）。只生效一次 ——
+   * 之后用户自己滚、点选都不再抢滚动位置。
+   */
+  initialScrollIndex?: number;
   className?: string;
   renderRow: (index: number) => ReactNode;
 }
@@ -23,12 +28,14 @@ export function VirtualList({
   rowHeight = LIST_ROW_HEIGHT,
   height = DEFAULT_HEIGHT,
   overscan = DEFAULT_OVERSCAN,
+  initialScrollIndex,
   className,
   renderRow,
 }: VirtualListProps): JSX.Element {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(0);
+  const restoredRef = useRef(false);
 
   // jsdom (and the very first paint) report 0 — fall back to the configured
   // height so the list still renders a sensible first window.
@@ -44,6 +51,18 @@ export function VirtualList({
   }, []);
 
   const visible = viewportHeight > 0 ? viewportHeight : height;
+
+  // 恢复上次选中：等视口量出来再滚，否则 clientHeight=0 时算不出居中位置。
+  useEffect(() => {
+    if (restoredRef.current) return;
+    if (initialScrollIndex === undefined || initialScrollIndex < 0) return;
+    if (viewportHeight <= 0) return;
+    const node = viewportRef.current;
+    if (!node) return;
+    restoredRef.current = true;
+    node.scrollTop = Math.max(0, initialScrollIndex * rowHeight - Math.floor(viewportHeight / 3));
+    setScrollTop(node.scrollTop);
+  }, [initialScrollIndex, rowHeight, viewportHeight]);
 
   const { startIndex, endIndex, paddingTop, paddingBottom } = useMemo(() => {
     const first = Math.floor(scrollTop / rowHeight) - overscan;

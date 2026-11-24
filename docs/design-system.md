@@ -344,6 +344,9 @@ v0.7.14 的题面一度是压在画布上的浮纸，专门占了一档 `gameBri
   把搜索与筛选钉在顶部、列表区 `min-h-0 flex-1` 自己滚 —— 高度撑到视口底再留 24px 间隙；
   它是目录，右栏才是正在写的那一页纸，纸往下翻时目录不该跟着走（v0.12.1）。列表是
   `VirtualList`，`lg` 起用 `--virtual-list-height: 100%` 填满列表区（窄屏仍是 480px 固定视口）。
+  **选中记忆**（v0.12.1）：选过的条目按主题写进 `localStorage['loredoku.selection.{assets|characters}.{themeCode}']`；
+  没有 `?id=` 的时候回到该页会沿用上次选中的一项，列表把视口滚到该项附近（`VirtualList`
+  的 `initialScrollIndex`，落在视口上三分之一处，不是贴顶）。
 - **详情表单的分节**（v0.12.1）：右栏用 `FormSection`（标题 + 1px 下边框 + 可选说明 /
   右侧动作）切段，段内 `FormGrid` 两列（`md` 起；长字段 `wide` 跨两列），字段用
   `FormField`（12px muted 标签 + 控件），动作按 `FormActions` 收到右下方。资源页三段
@@ -368,6 +371,11 @@ v0.7.14 的题面一度是压在画布上的浮纸，专门占了一档 `gameBri
 - 面板头高统一 `PARTICIPANT_HEADER_HEIGHT = 40`（shared 常量），左面板、参与面板、
   抽屉标题栏共用同一个高度值，保证横向对齐。
 - 抽屉用 `UI_Z.drawer`，信息框用 `UI_Z.infoDrawer`。
+- **最近常用卡**（v0.12.1，地图编辑器）浮在画布左上角、左面板右侧：`absolute`、
+  `w-24`、`bg-background` + `shadow-float`，`UI_Z` 之上（`MAP_LAYER_Z.mouseCursorBox + 1`）；
+  **一列竖排正方形缩略图**，每张自带 `rounded-md` 边框，选中时边框换成 2px 主色；
+  只有标题下面一条分隔线；名字走 `title` / `aria-label`。点选只同步底部工具条的
+  「当前放置资源」芯片，不点亮左面板调色板。数据按地图存在 `loredoku.asset-usage.{mapId}`。
 
 ### 3.4 工具条图标按钮（三态）
 
