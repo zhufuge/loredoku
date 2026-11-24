@@ -20,6 +20,8 @@ interface AppearanceFieldProps {
   /** The uploader (or any image-mode content). Rendered only in image mode; a colour block hides it, but the uploaded file itself is **kept** so switching back restores it (docs/v0.5.1.md §1.2). */
   children?: ReactNode;
   className?: string;
+  /** 外层已经有「外观」这个分区标题时（详情页表纸），让控件自己不带标签。 */
+  showLabel?: boolean;
 }
 
 /** FEAT-L01 / FEAT-L02 — 共用的「外观」控件；`image` 用上传图，`color` 用取色器（默认 {@link DEFAULT_BG_COLOR}，必填）。 */
@@ -31,13 +33,14 @@ export function AppearanceField({
   onBgColorChange,
   children,
   className,
+  showLabel = true,
 }: AppearanceFieldProps): JSX.Element {
   const color = bgColor.trim() === '' ? DEFAULT_BG_COLOR : bgColor;
 
   return (
     <div className={cn('grid gap-2', className)}>
-      <div className="flex items-center justify-between gap-3">
-        <Label htmlFor={id}>外观</Label>
+      <div className={cn('flex items-center gap-3', showLabel ? 'justify-between' : 'justify-start')}>
+        {showLabel ? <Label htmlFor={id}>外观</Label> : null}
         <div
           id={id}
           role="radiogroup"

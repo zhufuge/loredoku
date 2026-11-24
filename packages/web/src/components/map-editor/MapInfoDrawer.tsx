@@ -1,11 +1,4 @@
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { X, RotateCcw } from 'lucide-react';
 import {
   GRID_SIZE_MAX,
@@ -29,6 +22,7 @@ import {
 } from '@loredoku/shared';
 import { Button } from '@/components/ui/button';
 import { ColorInput } from '@/components/ui/color-input';
+import { PanelSection as Section } from '@/components/ui/form-section';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -110,25 +104,6 @@ function useDraft<T>(source: T, open: boolean): [T, (next: T | ((current: T) => 
   return [draft, setDraft];
 }
 
-function Section({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  children: ReactNode;
-}): JSX.Element {
-  return (
-    <section className="space-y-2 border-b px-4 py-3 last:border-b-0">
-      <h3 className="flex items-center text-xs font-semibold text-foreground">
-        <span>{title}</span>
-        {hint ? <Hint text={hint} /> : null}
-      </h3>
-      <div className="space-y-2">{children}</div>
-    </section>
-  );
-}
 
 /**
  * The 「地图基本信息」drawer. 表单式：控件写本地草稿，画布只在按下保存时才变；取消 / × / 切换面板先确认（对话框归父级）。名称 / 描述 / 封面也在同一草稿里，抽屉的「保存」只交给页面、**不发请求**，一次编辑只写一次库。Layer names follow 《画布图层优先级规范》§1.

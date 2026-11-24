@@ -170,7 +170,8 @@ export function CharactersPage(): JSX.Element {
 
       <div className="space-y-4">
         <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-        <div className="space-y-3">
+        {/* v0.12.1：左栏是目录 —— 粘在视口里自己滚，右侧表纸滚过它时不带着一起走。 */}
+        <div className="space-y-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
           <SearchInput
             value={keywordInput}
             onValueChange={setKeywordInput}

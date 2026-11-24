@@ -104,6 +104,8 @@ export interface EditorState {
   ) => void;
   /** v0.7.5 (docs/v0.7.5.md §5): 改已放置物品的**展示**变换（等比例缩放 + 按格偏移）。`x, y` 可以是脚位里的任意一格，内部会先解析到锚点；与默认值相同的字段不写进草稿，三个字段全默认时 `item` 上没有这三个键。 */
   setItemTransform: (x: number, y: number, patch: ItemTransformOverride) => void;
+  /** v0.12.0: 拖动已放置的物品换位置。`from` 可以是脚位任意一格；返回 false 表示没物品或目标出界。一步撤销。 */
+  moveItem: (fromX: number, fromY: number, toX: number, toY: number) => boolean;
   eraseAt: (x: number, y: number) => void;
   clearCell: (x: number, y: number) => void;
   clearItemAt: (x: number, y: number) => void;
@@ -278,6 +280,36 @@ export const useEditorStore = create<EditorState>((set, get) => {
           }
         }
       }),
+
+    // v0.12.0：搬家 = 从旧脚位摘掉、在新脚位整份写回；缩放/偏移跟走，撤销一步。
+    moveItem: (fromX, fromY, toX, toY) => {
+      const state = get();
+      const anchor = findItemAnchor(state.cells, fromX, fromY);
+      if (!anchor) return false;
+      if (anchor.x === toX && anchor.y === toY) return false;
+      const { w, h } = anchor.item;
+      if (toX < 0 || toY < 0 || toX + w > state.gridSize || toY + h > state.gridSize) {
+        return false;
+      }
+      commit((next) => {
+        for (const key of itemFootprintKeys(anchor.item, anchor.x, anchor.y)) {
+          const cell: DraftCell = { ...next.cells.get(key as CellKey) };
+          delete cell.item;
+          if (isEmptyCell(cell)) next.cells.delete(key as CellKey);
+          else next.cells.set(key as CellKey, cell);
+        }
+        for (let dy = 0; dy < h; dy += 1) {
+          for (let dx = 0; dx < w; dx += 1) {
+            const key = cellKey(toX + dx, toY + dy);
+            const cell: DraftCell = { ...next.cells.get(key) };
+            delete cell.item;
+            if (dx === 0 && dy === 0) cell.item = { ...anchor.item };
+            next.cells.set(key, cell);
+          }
+        }
+      });
+      return true;
+    },
 
     setItemTransform: (x, y, patch) => {
       const state = get();

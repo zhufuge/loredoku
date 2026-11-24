@@ -38,6 +38,7 @@ import {
   redo,
   resolveToolHint,
   sweepParticipantNumbers,
+  togglePreviewAvatar,
   toggleForbidden,
   undo,
   validatePlacement,
@@ -1189,5 +1190,30 @@ describe('自动 × 的水波纹次序（v0.10.1）', () => {
       variant: 'image',
     });
     expect(plan).toEqual([]);
+  });
+});
+
+describe('togglePreviewAvatar（v0.12.0 谜题预览）', () => {
+  it('落下头像；再点自己的格子收回', () => {
+    let board: GamePlacementBoard = {};
+    board = togglePreviewAvatar(board, { x: 2, y: 3 }, 1);
+    expect(placementAt(board, 2, 3)).toEqual({ kind: 'participant', index: 1 });
+    board = togglePreviewAvatar(board, { x: 2, y: 3 }, 1);
+    expect(placementAt(board, 2, 3)).toBeNull();
+  });
+
+  it('同一位只有一枚头像，点别格是搬家', () => {
+    let board = togglePreviewAvatar({}, { x: 0, y: 0 }, 2);
+    board = togglePreviewAvatar(board, { x: 4, y: 4 }, 2);
+    expect(placementAt(board, 0, 0)).toBeNull();
+    expect(placementAt(board, 4, 4)).toEqual({ kind: 'participant', index: 2 });
+  });
+
+  it('预览不铺自动 ×、不扫别人的编号', () => {
+    const withNumbers: GamePlacementBoard = { '5,5': { kind: 'numbers', entries: [1] } };
+    const board = togglePreviewAvatar(withNumbers, { x: 1, y: 1 }, 1);
+    expect(board['5,5']).toEqual({ kind: 'numbers', entries: [1] });
+    expect(avatarPlacedParticipantIds(board)).toEqual(new Set([1]));
+    expect(Object.values(board).some((cell) => cell?.kind === 'forbidden')).toBe(false);
   });
 });

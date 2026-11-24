@@ -1,0 +1,749 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-23T16:34:42.690Z",
+  "title": "Design System: 格物 · LOREDOKU 工坊",
+  "extensions": {
+    "colorMeta": {
+      "seal-red": {
+        "role": "tertiary",
+        "displayName": "印朱",
+        "canonical": "#5C2223",
+        "tonalRamp": [
+          "#180C0C",
+          "#3B1D1C",
+          "#682E2C",
+          "#964340",
+          "#B95E5B",
+          "#CB8886",
+          "#DBBEBD",
+          "#F2E8E8"
+        ]
+      },
+      "xuan-paper": {
+        "role": "neutral",
+        "displayName": "宣纸",
+        "canonical": "#F8F6F2",
+        "tonalRamp": [
+          "#17130D",
+          "#372F20",
+          "#605134",
+          "#8B764B",
+          "#AD9567",
+          "#C2B18E",
+          "#D7D0C1",
+          "#F1EEE9"
+        ]
+      },
+      "rice-white": {
+        "role": "neutral",
+        "displayName": "本色白",
+        "canonical": "#FBFAF8",
+        "tonalRamp": [
+          "#17130D",
+          "#372F20",
+          "#605134",
+          "#8B764B",
+          "#AD9567",
+          "#C2B18E",
+          "#D7D0C1",
+          "#F1EEE9"
+        ]
+      },
+      "card-paper": {
+        "role": "neutral",
+        "displayName": "卡纸",
+        "canonical": "#FEFDFB",
+        "tonalRamp": [
+          "#19140B",
+          "#3D311A",
+          "#6B5529",
+          "#9B7B3B",
+          "#BE9B55",
+          "#CFB581",
+          "#DDD2BB",
+          "#F3EFE7"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "墨",
+        "canonical": "#231E1A",
+        "tonalRamp": [
+          "#141210",
+          "#312B26",
+          "#544940",
+          "#7A6A5C",
+          "#9A8979",
+          "#B4A79C",
+          "#D1CCC7",
+          "#EFEDEB"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "淡墨",
+        "canonical": "#675E56",
+        "tonalRamp": [
+          "#131210",
+          "#2F2B28",
+          "#514A43",
+          "#756B61",
+          "#948A7F",
+          "#B0A8A0",
+          "#CFCCC9",
+          "#EEEDEC"
+        ]
+      },
+      "secondary-ink": {
+        "role": "neutral",
+        "displayName": "重墨",
+        "canonical": "#2C2621",
+        "tonalRamp": [
+          "#141210",
+          "#312B26",
+          "#544940",
+          "#7A6A5C",
+          "#9A8979",
+          "#B4A79C",
+          "#D1CCC7",
+          "#EFEDEB"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "界线",
+        "canonical": "#E2DDD5",
+        "tonalRamp": [
+          "#15120F",
+          "#322D24",
+          "#574D3D",
+          "#7E6F58",
+          "#9F8E75",
+          "#B8AB99",
+          "#D3CDC5",
+          "#EFEEEB"
+        ]
+      },
+      "input-line": {
+        "role": "neutral",
+        "displayName": "输入框界线",
+        "canonical": "#DED8CF",
+        "tonalRamp": [
+          "#15120F",
+          "#322D24",
+          "#574D3D",
+          "#7E6F58",
+          "#9F8E75",
+          "#B8AB99",
+          "#D3CDC5",
+          "#EFEEEB"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "凹面",
+        "canonical": "#E4DDD0",
+        "tonalRamp": [
+          "#16130E",
+          "#352E21",
+          "#5D4F37",
+          "#87734F",
+          "#A8926B",
+          "#BFAE92",
+          "#D6CFC2",
+          "#F0EEEA"
+        ]
+      },
+      "muted-paper": {
+        "role": "neutral",
+        "displayName": "沉纸",
+        "canonical": "#EFECE6",
+        "tonalRamp": [
+          "#16130E",
+          "#352E22",
+          "#5C5038",
+          "#857451",
+          "#A6936E",
+          "#BDAF93",
+          "#D5CFC3",
+          "#F0EEEA"
+        ]
+      },
+      "secondary-paper": {
+        "role": "secondary",
+        "displayName": "暖纸灰",
+        "canonical": "#E9E5DD",
+        "tonalRamp": [
+          "#15130E",
+          "#342E23",
+          "#5A4E3A",
+          "#837154",
+          "#A49170",
+          "#BBAD95",
+          "#D4CEC4",
+          "#F0EEEA"
+        ]
+      },
+      "secondary-paper-hover": {
+        "role": "secondary",
+        "displayName": "暖纸灰压深",
+        "canonical": "#DBD4C7",
+        "tonalRamp": [
+          "#15130E",
+          "#342E23",
+          "#5A4E3A",
+          "#837154",
+          "#A49170",
+          "#BBAD95",
+          "#D4CEC4",
+          "#F0EEEA"
+        ]
+      },
+      "toolbar": {
+        "role": "neutral",
+        "displayName": "工具栏纸",
+        "canonical": "#E7E2DA",
+        "tonalRamp": [
+          "#15130E",
+          "#342E23",
+          "#5A4E3A",
+          "#837154",
+          "#A49170",
+          "#BBAD95",
+          "#D4CEC4",
+          "#F0EEEA"
+        ]
+      },
+      "toolbar-hover": {
+        "role": "neutral",
+        "displayName": "工具栏纸压深",
+        "canonical": "#D9D1C4",
+        "tonalRamp": [
+          "#15130E",
+          "#342E23",
+          "#5A4E3A",
+          "#837154",
+          "#A49170",
+          "#BBAD95",
+          "#D4CEC4",
+          "#F0EEEA"
+        ]
+      },
+      "toolbar-ink": {
+        "role": "neutral",
+        "displayName": "工具栏墨",
+        "canonical": "#29231F",
+        "tonalRamp": [
+          "#141210",
+          "#312B26",
+          "#544940",
+          "#7A6A5C",
+          "#9A8979",
+          "#B4A79C",
+          "#D1CCC7",
+          "#EFEDEB"
+        ]
+      },
+      "indigo": {
+        "role": "primary",
+        "displayName": "石青",
+        "canonical": "#326385",
+        "tonalRamp": [
+          "#0B1319",
+          "#1A2E3D",
+          "#294F6B",
+          "#3B739B",
+          "#5592BE",
+          "#81AFCF",
+          "#BBCFDD",
+          "#E7EEF3"
+        ]
+      },
+      "indigo-deep": {
+        "role": "primary",
+        "displayName": "深石青",
+        "canonical": "#294F6B",
+        "tonalRamp": [
+          "#0B1319",
+          "#1A2E3D",
+          "#294F6B",
+          "#3B739B",
+          "#5592BE",
+          "#81AFCF",
+          "#BBCFDD",
+          "#E7EEF3"
+        ]
+      },
+      "indigo-wash": {
+        "role": "primary",
+        "displayName": "石青淡",
+        "canonical": "hsl(205 45% 36% / 0.1)",
+        "tonalRamp": [
+          "#0B1319",
+          "#1A2E3D",
+          "#294F6B",
+          "#3B739B",
+          "#5592BE",
+          "#81AFCF",
+          "#BBCFDD",
+          "#E7EEF3"
+        ]
+      },
+      "focus-ring": {
+        "role": "primary",
+        "displayName": "焦点青",
+        "canonical": "#3F7BA6",
+        "tonalRamp": [
+          "#0B1319",
+          "#1A2E3D",
+          "#294F6B",
+          "#3B739B",
+          "#5592BE",
+          "#81AFCF",
+          "#BBCFDD",
+          "#E7EEF3"
+        ]
+      },
+      "cinnabar": {
+        "role": "tertiary",
+        "displayName": "绛",
+        "canonical": "#B93631",
+        "tonalRamp": [
+          "#1B0909",
+          "#411715",
+          "#75221F",
+          "#A9312D",
+          "#CE4A46",
+          "#DB7976",
+          "#E1B8B7",
+          "#F5E6E6"
+        ]
+      },
+      "cinnabar-deep": {
+        "role": "tertiary",
+        "displayName": "深绛",
+        "canonical": "#9D2E2A",
+        "tonalRamp": [
+          "#1B0909",
+          "#411715",
+          "#75221F",
+          "#A9312D",
+          "#CE4A46",
+          "#DB7976",
+          "#E1B8B7",
+          "#F5E6E6"
+        ]
+      },
+      "bamboo": {
+        "role": "status",
+        "displayName": "竹青",
+        "canonical": "#2F6A4E",
+        "tonalRamp": [
+          "#0C1812",
+          "#1D3A2C",
+          "#2E664C",
+          "#42946E",
+          "#5DB68D",
+          "#87C9AA",
+          "#BEDACD",
+          "#E8F2ED"
+        ]
+      },
+      "ochre": {
+        "role": "status",
+        "displayName": "赭石",
+        "canonical": "#8C4E17",
+        "tonalRamp": [
+          "#1D1107",
+          "#472A10",
+          "#7F4615",
+          "#B8661E",
+          "#DE8435",
+          "#E7A46A",
+          "#E6CAB2",
+          "#F6EDE4"
+        ]
+      },
+      "night-paper": {
+        "role": "dark",
+        "displayName": "夜墨",
+        "canonical": "#1A1714",
+        "tonalRamp": [
+          "#141210",
+          "#302B27",
+          "#534941",
+          "#786A5E",
+          "#98897C",
+          "#B3A89E",
+          "#D0CCC8",
+          "#EFEDEC"
+        ]
+      },
+      "night-card": {
+        "role": "dark",
+        "displayName": "夜纸",
+        "canonical": "#221E1B",
+        "tonalRamp": [
+          "#141210",
+          "#302B27",
+          "#534941",
+          "#786A5E",
+          "#98897C",
+          "#B3A89E",
+          "#D0CCC8",
+          "#EFEDEC"
+        ]
+      },
+      "moon-ink": {
+        "role": "dark",
+        "displayName": "月白",
+        "canonical": "#EFECE7",
+        "tonalRamp": [
+          "#15130F",
+          "#332D24",
+          "#594E3B",
+          "#817156",
+          "#A19072",
+          "#BAAD97",
+          "#D3CEC5",
+          "#F0EEEB"
+        ]
+      },
+      "moon-muted-ink": {
+        "role": "dark",
+        "displayName": "月灰",
+        "canonical": "#ACA49A",
+        "tonalRamp": [
+          "#131210",
+          "#2F2C28",
+          "#514B43",
+          "#766D60",
+          "#958B7E",
+          "#B1A9A0",
+          "#D0CCC8",
+          "#EEEDEC"
+        ]
+      },
+      "moon-indigo": {
+        "role": "dark",
+        "displayName": "月青",
+        "canonical": "#75A9C7",
+        "tonalRamp": [
+          "#0B1418",
+          "#1B303B",
+          "#2B5269",
+          "#3E7798",
+          "#5897BB",
+          "#84B2CD",
+          "#BDD0DB",
+          "#E8EFF3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "楷体标题",
+        "purpose": "页面标题、404、空状态标题与主题名；全站唯一的手写体。"
+      },
+      "section": {
+        "displayName": "分组标题",
+        "purpose": "面板内的分组标题。"
+      },
+      "title": {
+        "displayName": "卡片标题",
+        "purpose": "卡片标题与表单分节。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "唯一的正文；说明、表格、表单值与描述都用它。"
+      },
+      "control": {
+        "displayName": "控件字",
+        "purpose": "按钮、导航项、输入值。"
+      },
+      "label": {
+        "displayName": "标签",
+        "purpose": "表单标签、徽标、tooltip。"
+      },
+      "micro": {
+        "displayName": "附注",
+        "purpose": "计数与「格」这类附注。"
+      },
+      "brand": {
+        "displayName": "品牌字标",
+        "purpose": "LOREDOKU 字标，逐字母排，字号随页头高度。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "纸面 (paper)",
+        "value": "0 1px 1px hsl(28 30% 20% / 0.04), 0 2px 6px hsl(28 30% 20% / 0.045)",
+        "purpose": "卡片在页面上的常态，只把卡纸与宣纸分开。"
+      },
+      {
+        "name": "浮起 (lifted)",
+        "value": "0 2px 4px hsl(28 30% 20% / 0.05), 0 10px 28px hsl(28 30% 20% / 0.1)",
+        "purpose": "弹窗与所有浮层。"
+      },
+      {
+        "name": "悬停 (hover)",
+        "value": "0 2px 4px hsl(28 30% 20% / 0.06), 0 8px 18px -8px hsl(28 30% 20% / 0.18)",
+        "purpose": "名册卡抬起 2px 时的影，补上离地的那段距离。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "feedback (fast)",
+        "value": "120ms",
+        "purpose": "按钮、悬停、按压这类即时反馈。"
+      },
+      {
+        "name": "state (base)",
+        "value": "180ms",
+        "purpose": "状态切换：选中、展开、主题交叉淡入。"
+      },
+      {
+        "name": "structure (slow)",
+        "value": "260ms",
+        "purpose": "结构变化：面板收起、抽屉滑出。"
+      },
+      {
+        "name": "image (image)",
+        "value": "360ms",
+        "purpose": "画面级变化：画布缩放、图像替换。"
+      },
+      {
+        "name": "retract",
+        "value": "520ms cubic-bezier(0.4, 0, 0.7, 1)",
+        "purpose": "联动高亮收起。"
+      },
+      {
+        "name": "tint",
+        "value": "560ms cubic-bezier(0.33, 0, 0.25, 1)",
+        "purpose": "名册卡人物色铺开。"
+      },
+      {
+        "name": "glow",
+        "value": "700ms",
+        "purpose": "联动高亮呼吸。"
+      },
+      {
+        "name": "长按环 (linear)",
+        "value": "500ms linear",
+        "purpose": "长按过程本身；长度即剩余时间，必须线性，不受 reduced-motion 压制。"
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "默认曲线，用于进入与状态切换。"
+      },
+      {
+        "name": "ease-spread",
+        "value": "cubic-bezier(0.33, 0, 0.25, 1)",
+        "purpose": "名册卡人物色铺开。"
+      },
+      {
+        "name": "ease-retract",
+        "value": "cubic-bezier(0.4, 0, 0.7, 1)",
+        "purpose": "收起与退场。"
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "对称的双向变化。"
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.7, 0, 0.84, 0)",
+        "purpose": "离开视线。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "主操作：保存、发布、确认。石青底，全屏最稀有的彩色。",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">保存</button>",
+      "css": ".ds-btn-primary { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1.25; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: calc(var(--radius, 0.375rem) - 2px); border: 1px solid transparent; cursor: pointer; transition: background-color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); background: hsl(var(--primary, 205 45% 36%)); color: hsl(var(--primary-foreground, 40 30% 98%)); }\n.ds-btn-primary:hover { background: hsl(var(--primary-hover, 205 45% 29%)); }\n.ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring, 205 45% 45%)); }\n.ds-btn-primary:active { transform: translateY(1px); }\n.ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "次要动作：取消、返回、查看。纸底 + 1px 界线，不争主操作。",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">取消</button>",
+      "css": ".ds-btn-outline { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1.25; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: calc(var(--radius, 0.375rem) - 2px); border: 1px solid transparent; cursor: pointer; transition: background-color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); background: hsl(var(--background, 40 30% 96%)); color: hsl(var(--foreground, 28 14% 12%)); border-color: hsl(var(--input, 36 18% 84%)); }\n.ds-btn-outline:hover { background: hsl(var(--accent, 38 26% 85.5%)); }\n.ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring, 205 45% 45%)); }\n.ds-btn-outline:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "不可逆动作：删除、清空。绛只在这一类按钮上出现。",
+      "html": "<button class=\"ds-btn-destructive\" type=\"button\">删除</button>",
+      "css": ".ds-btn-destructive { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1.25; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: calc(var(--radius, 0.375rem) - 2px); border: 1px solid transparent; cursor: pointer; transition: background-color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); background: hsl(var(--destructive, 2 58% 46%)); color: hsl(var(--primary-foreground, 40 30% 98%)); }\n.ds-btn-destructive:hover { background: hsl(var(--destructive-hover, 2 58% 39%)); }\n.ds-btn-destructive:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring, 205 45% 45%)); }\n.ds-btn-destructive:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "单行输入：名称、坐标、数值。像在纸上挖出的凹槽，聚焦只加环、不换描边色。",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field__label\">地图名称</span><input class=\"ds-input\" type=\"text\" placeholder=\"未命名地图\" value=\"青苔庭院\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: ui-sans-serif, system-ui, sans-serif; }\n.ds-field__label { font-size: 12px; font-weight: 500; line-height: 1.33; color: hsl(var(--muted-foreground, 30 9% 37%)); }\n.ds-input { height: 40px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid hsl(var(--input, 36 18% 84%)); border-radius: calc(var(--radius, 0.375rem) - 2px); background: hsl(var(--background, 40 30% 96%)); color: hsl(var(--foreground, 28 14% 12%)); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.5; transition: box-shadow var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); }\n.ds-input::placeholder { color: hsl(var(--muted-foreground, 30 9% 37%)); }\n.ds-input:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring, 205 45% 45%)); }\n.ds-input:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Paper Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "内容卡：比宣纸亮一档的卡纸，压着几乎看不见的暖色阴影。",
+      "html": "<section class=\"ds-card\"><h3 class=\"ds-card__title\">青苔庭院</h3><p class=\"ds-card__body\">12 × 12 · 4 名参与者 · 6 条线索</p></section>",
+      "css": ".ds-card { box-sizing: border-box; padding: 24px; border: 1px solid hsl(var(--border, 36 18% 86%)); border-radius: var(--radius, 0.375rem); background: hsl(var(--card, 40 45% 99%)); color: hsl(var(--card-foreground, 28 14% 12%)); box-shadow: var(--shadow-card, 0 1px 1px hsl(28 30% 20% / 0.04), 0 2px 6px hsl(28 30% 20% / 0.045)); font-family: ui-sans-serif, system-ui, sans-serif; }\n.ds-card__title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; }\n.ds-card__body { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: hsl(var(--muted-foreground, 30 9% 37%)); }"
+    },
+    {
+      "name": "Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "页头导航：当前页是全站唯一彩色的 chrome，未选中是淡墨。",
+      "html": "<nav class=\"ds-navbar\"><a class=\"ds-nav\" href=\"#\">首页</a><a class=\"ds-nav ds-nav--active\" href=\"#\" aria-current=\"page\">地图</a><a class=\"ds-nav\" href=\"#\">谜题</a><a class=\"ds-nav\" href=\"#\">主题</a></nav>",
+      "css": ".ds-navbar { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid hsl(var(--border, 36 18% 86%)); border-bottom-width: 1px; background: hsl(var(--background, 40 30% 96%)); font-family: ui-sans-serif, system-ui, sans-serif; }\n.ds-nav { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: calc(var(--radius, 0.375rem) - 2px); color: hsl(var(--muted-foreground, 30 9% 37%)); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); }\n.ds-nav:hover { color: hsl(var(--foreground, 28 14% 12%)); background: hsl(var(--toolbar, 38 22% 88%) / 0.7); }\n.ds-nav:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring, 205 45% 45%)); }\n.ds-nav--active { color: hsl(var(--primary, 205 45% 36%)); background: hsl(var(--primary, 205 45% 36%) / 0.1); }\n.ds-nav--active:hover { background: hsl(var(--primary, 205 45% 36%) / 0.2); color: hsl(var(--primary, 205 45% 36%)); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-option-selected",
+      "description": "两档互斥选择：排列方式、预览模式。外层一道界线，内部选中是暖纸灰。",
+      "html": "<div class=\"ds-segmented\" role=\"radiogroup\" aria-label=\"排列方式\"><button class=\"ds-segmented__option\" role=\"radio\" aria-checked=\"false\" type=\"button\">网格</button><button class=\"ds-segmented__option ds-segmented__option--selected\" role=\"radio\" aria-checked=\"true\" type=\"button\">列表</button></div>",
+      "css": ".ds-segmented { display: inline-flex; overflow: hidden; border: 1px solid hsl(var(--border, 36 18% 86%)); border-radius: calc(var(--radius, 0.375rem) - 2px); font-family: ui-sans-serif, system-ui, sans-serif; }\n.ds-segmented__option { min-width: 56px; height: 32px; padding: 0 12px; border: 0; background: hsl(var(--background, 40 30% 96%)); color: hsl(var(--muted-foreground, 30 9% 37%)); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); }\n.ds-segmented__option:hover { background: hsl(var(--accent, 38 26% 85.5%)); }\n.ds-segmented__option:focus-visible { outline: none; box-shadow: inset 0 0 0 2px hsl(var(--ring, 205 45% 45%)); }\n.ds-segmented__option--selected { background: hsl(var(--secondary, 38 22% 89%)); color: hsl(var(--secondary-foreground, 28 14% 15%)); }"
+    },
+    {
+      "name": "Participant Card",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "名册卡：参与者的名片。悬停抬起 2px，选中是连续 3px 石青边，人物色铺在卡纸底下。",
+      "html": "<button class=\"ds-participant ds-participant--selected\" type=\"button\" style=\"--tint: #326385\"><span class=\"ds-participant__avatar\">秦</span><span class=\"ds-participant__body\"><span class=\"ds-participant__name\">秦墨</span><span class=\"ds-participant__meta\">已放置 · 3 个数字</span></span></button>",
+      "css": ".ds-participant { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid hsl(var(--border, 36 18% 86%)); border-radius: var(--radius, 0.375rem); background: hsl(var(--card, 40 45% 99%)); color: hsl(var(--foreground, 28 14% 12%)); font-family: ui-sans-serif, system-ui, sans-serif; text-align: left; cursor: grab; transition: transform var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), border-color var(--motion-fast, 120ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); }\n.ds-participant::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--tint, transparent); opacity: 0.16; }\n.ds-participant:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover, 0 2px 4px hsl(28 30% 20% / 0.06), 0 8px 18px -8px hsl(28 30% 20% / 0.18)); }\n.ds-participant:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring, 205 45% 45%)); }\n.ds-participant--selected { border-color: hsl(var(--primary, 205 45% 36%)); box-shadow: 0 0 0 2px hsl(var(--primary, 205 45% 36%)); }\n.ds-participant--selected:hover { box-shadow: 0 0 0 2px hsl(var(--primary, 205 45% 36%)), var(--shadow-hover, 0 2px 4px hsl(28 30% 20% / 0.06), 0 8px 18px -8px hsl(28 30% 20% / 0.18)); }\n.ds-participant__avatar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9999px; background: var(--tint, hsl(var(--secondary, 38 22% 89%))); color: hsl(var(--card, 40 45% 99%)); font-size: 14px; font-weight: 600; }\n.ds-participant__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }\n.ds-participant__name { font-size: 14px; font-weight: 500; line-height: 1.25; }\n.ds-participant__meta { font-size: 11px; font-weight: 500; line-height: 1.45; color: hsl(var(--muted-foreground, 30 9% 37%)); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "书案工坊 / The Scholar's Desk",
+    "overview": "「格物」出自「致知在格物」：把事物拆开看清。界面因此不是仪表盘，而是一张摊在桌上的书案——宣纸做底，墨写字，石青是唯一允许出声的颜色，绛只用来提醒危险。地图、资源、谜题都以「纸上的东西」出现：卡纸比宣纸亮一档，像叠在上面；阴影是暖褐色，因为纸不投冷光。\n\n这套系统目前只有一个使用者：作者本人，长时间坐在桌前编地图、摆锚点、写线索。最高目标不是「打开时惊艳」，而是**一小时后还认得清**。层级靠留白与字重；选中、脏、保存中必须一眼可辨；动效只服务状态，不做页面入场。\n\n夜里换成「夜墨」：深棕底、月白字、提亮的月青。夜墨不是纯黑，也不是霓虹。玩家侧页面（列表、游戏）另有自己的排布，不在本篇范围。",
+    "keyCharacteristics": [
+      "宣纸底、卡纸面、墨字；中性色全部落在 28–40 的暖色相上",
+      "石青（#326385）只给主操作、选中、焦点；绛只给不可逆动作",
+      "矩形圆角不超过 6px；描边 1px；常驻面板不浮，阴影只给临时浮起的东西",
+      "六档字号，正文唯一 14px；霞鹜文楷只做点睛",
+      "动效四档时长（120 / 180 / 260 / 360ms），页面没有入场"
+    ],
+    "rules": [
+      {
+        "name": "The Ink-and-Paper Rule",
+        "body": "底色与字色永远成对取自纸墨两族；组件里不写白、黑、灰度定色，否则深色主题立刻留白疤。",
+        "section": "colors"
+      },
+      {
+        "name": "The One Indigo Rule",
+        "body": "石青只给主操作、选中、焦点三类东西。它稀有，才有分量。",
+        "section": "colors"
+      },
+      {
+        "name": "The Night-Is-Not-Black Rule",
+        "body": "深色底是暖棕，字是月白；不用纯黑底，也不用霓虹描边。",
+        "section": "colors"
+      },
+      {
+        "name": "The One Kaiti Rule",
+        "body": "霞鹜文楷只出现在 24px 标题、空状态与结算结束语；正文、表格、表单标签一律系统 sans。把楷体铺满中文界面，就是廉价国风。",
+        "section": "typography"
+      },
+      {
+        "name": "The Six-Step Rule",
+        "body": "字号只有 11 / 12 / 14 / 16 / 18 / 24 六档；想要第七档，先用间距或字重解决。",
+        "section": "typography"
+      },
+      {
+        "name": "The Red Three Letters Rule",
+        "body": "字标只把第 3–5 个字母（R-E-D）染成印朱，其余保持墨色。",
+        "section": "typography"
+      },
+      {
+        "name": "The 24/16/12 Rule",
+        "body": "页面 24、块 16、控件 12。没有第四档间距；再密就换布局，不压间距。",
+        "section": "layout"
+      },
+      {
+        "name": "The 1024 Rule",
+        "body": "工坊不折叠成抽屉，1024px 以下横向滚动；画布是主角，不能被压死。",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Canvas-Chrome Rule",
+        "body": "画布上除了标尺、格子与必要的操作浮层，不加装饰性覆盖物。",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "常驻面板不浮：默认没有阴影，悬停也不抬升。层级靠底色与 1px 界线。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Temporary Float Rule",
+        "body": "阴影只在「临时浮起」时出现；元素落回版式后，阴影必须消失。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Colored Shadow Rule",
+        "body": "阴影用暖褐，不用黑；深色主题把暖褐压到 3% 明度，而不是直接换纯黑。",
+        "section": "elevation"
+      },
+      {
+        "name": "The 6px Ceiling Rule",
+        "body": "矩形圆角不超过 6px。更大的圆角会让工坊滑向 SaaS 玩具。",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Edge Rule",
+        "body": "一个状态只画一条边：选中是 3px 连续主色边，不再叠加外环或阴影。",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do 颜色只走语义 token（`bg-background` / `text-muted-foreground` / `border-border`）；换主题只改两套变量。",
+      "Do 用 24 / 16 / 12 三档间距与 1px 界线分块。",
+      "Do 悬停用 `*-hover` token，不写 `/90` 这类临时透明度。",
+      "Do 让石青稀有：主操作、选中、焦点之外不出现。",
+      "Do 手写体只做点睛：24px 标题、空状态、结算结束语。",
+      "Do 深色下重新检查对比度；月灰与淡墨都是为长时间注视调的。"
+    ],
+    "donts": [
+      "Don't 在组件里写定色（`bg-white` / `text-black` / 紫蓝渐变 / 青色发光），深色下立刻留疤。",
+      "Don't 给常驻面板加阴影或悬停抬升。",
+      "Don't 把楷体铺到正文、表格、表单标签上。",
+      "Don't 用超过 6px 的矩形圆角；也不要靠点遮罩关闭弹窗。",
+      "Don't 加页面入场动画或错峰显现；动效只服务状态。",
+      "Don't 把作品内容色（地图背景、资源/角色色块、区域色、区域标签字体）换成主题 token——它们属于作者的作品，不随主题变。"
+    ]
+  }
+}

@@ -972,6 +972,11 @@ export function MapEditorPage(): JSX.Element {
                   );
                 }
               }}
+              onMoveItem={(from, to) => {
+                if (!editor.moveItem(from.x, from.y, to.x, to.y)) {
+                  toast.error('这个位置放不下');
+                }
+              }}
               onErase={(coord) => editor.eraseAt(coord.x, coord.y)}
               regionEdit={regionCellEdit}
               onRegionEditStroke={strokeRegionCellEditOnCanvas}

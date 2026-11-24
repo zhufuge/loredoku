@@ -591,3 +591,42 @@ describe('区域标签位置偏移（v0.9.6）', () => {
     expect('style' in (store().regions[0] ?? {})).toBe(false);
   });
 });
+
+describe('moveItem（v0.12.0 拖动已放置物品）', () => {
+  it('把整件物品连同脚位搬到新锚点，缩放/偏移跟着走，撤销一步', () => {
+    store().placeItem({ assetId: 5, variantId: 1, w: 2, h: 2 }, 0, 0);
+    store().setItemTransform(0, 0, { scale: 1.5 });
+    const before = store().past.length;
+
+    expect(store().moveItem(0, 0, 3, 3)).toBe(true);
+    expect(store().cells.get('0,0')).toBeUndefined();
+    expect(store().cells.get('3,3')?.item).toEqual({
+      assetId: 5,
+      variantId: 1,
+      w: 2,
+      h: 2,
+      scale: 1.5,
+    });
+    expect(store().cells.get('4,4')).toBeDefined();
+    expect(store().past).toHaveLength(before + 1);
+
+    store().undo();
+    expect(store().cells.get('0,0')?.item?.assetId).toBe(5);
+  });
+
+  it('越界或没有物品时不动，也不留撤销步', () => {
+    store().placeItem({ assetId: 5, variantId: 1, w: 2, h: 2 }, 0, 0);
+    const past = store().past.length;
+    expect(store().moveItem(0, 0, 5, 5)).toBe(false);
+    expect(store().moveItem(9, 9, 1, 1)).toBe(false);
+    expect(store().past).toHaveLength(past);
+  });
+
+  it('旧脚位上的背景 / 修饰不被带走', () => {
+    store().placeBackground(7, 41, 0, 0);
+    store().placeItem({ assetId: 5, variantId: 1, w: 1, h: 1 }, 0, 0);
+    expect(store().moveItem(0, 0, 2, 2)).toBe(true);
+    expect(store().cells.get('0,0')?.background).toEqual({ assetId: 7, variantId: 41 });
+    expect(store().cells.get('2,2')?.item?.assetId).toBe(5);
+  });
+});

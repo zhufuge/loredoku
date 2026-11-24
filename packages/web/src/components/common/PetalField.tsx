@@ -22,8 +22,6 @@ const TUNING = {
   maxPetals: 120,
   /** 单片花瓣的边长，落到屏幕上之前还要按远近缩放。 */
   sizePx: [9, 26],
-  /** 不透明度：远层淡、近层实。 */
-  opacity: [0.35, 0.95],
   /** 亮度（`filter: brightness()`）：让同一张粉花有深浅，不然满屏花瓣是一张贴纸。 */
   brightness: [0.85, 1.15],
   /** 饱和度（`filter: saturate()`）：被虚化擦灰的远层靠它留一点颜色。 */
@@ -54,7 +52,6 @@ interface Petal {
   row: number;
   left: number;
   size: number;
-  opacity: number;
   brightness: number;
   saturation: number;
   blur: number;
@@ -93,7 +90,6 @@ function makePetals(count: number): Petal[] {
       /* 横向百分比：随机铺满整条视口宽。 */
       left: round(Math.random() * 100, 1),
       size: Math.round(lerp(TUNING.sizePx, depth)),
-      opacity: round(lerp(TUNING.opacity, depth), 2),
       brightness: round(lerp(TUNING.brightness, depth), 2),
       saturation: round(lerp(TUNING.saturation, depth), 2),
       blur: round(lerp(TUNING.blurPx, 1 - depth), 2),
@@ -135,7 +131,6 @@ export function PetalField({ className }: { className?: string }): JSX.Element {
               left: `${petal.left}%`,
               width: petal.size,
               height: petal.size,
-              opacity: petal.opacity,
               /* 阴影跟着 --foreground 走：浅色下给淡花瓣一道灰边（不然奶油色花瓣贴在纸色上等于没有），
                  深色下是一圈微光。半径给小、只为描边不为投影；模糊放最后，远层连影子一起糊掉。 */
               filter: `brightness(${petal.brightness}) saturate(${petal.saturation}) drop-shadow(0 1px 2px hsl(var(--foreground) / 0.14)) blur(${petal.blur}px)`,

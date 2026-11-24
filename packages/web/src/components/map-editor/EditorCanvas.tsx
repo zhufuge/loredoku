@@ -19,11 +19,13 @@ import {
   type EditorTool,
   type Asset,
   type AssetVariant,
+  type DraftCell,
   type MapStyle,
 } from '@loredoku/shared';
 import { brushStrokeErases, coordKey, regionAt, type Coord } from '@/lib/region';
 import type { RegionCellEdit } from '@/lib/regionEdit';
 import { hitTestCell, type CellMap } from '@/lib/hitTest';
+import { findItemAnchor } from '@/lib/erase';
 import type { HighlightState } from '@/lib/highlight';
 import { MapCanvasFrameLayer, MapGridSeparatorLayer } from '@/components/map/MapGridLayers';
 import { MapBackgroundLayer, MapDecorationLayer, MapItemLayer } from '@/components/map/MapAssetLayers';
@@ -57,6 +59,7 @@ import {
   clampZoom,
   clientToCanvasPoint,
   clientToCell,
+  DRAG_THRESHOLD,
   isInBounds,
   zoomAtPoint,
   ZOOM_STEP,
@@ -120,6 +123,8 @@ interface EditorCanvasProps {
   onDraftClear: () => void;
   onToggleRegionCell: (coord: CellCoord) => void;
   onPlaceItem: (coord: CellCoord, w?: number, h?: number, fits?: boolean) => void;
+  /** v0.12.0：拖动已放置的物品换位置（`from` 是落点，内部再解析锚点）。 */
+  onMoveItem?: (from: CellCoord, to: CellCoord) => void;
   onErase: (coord: CellCoord) => void;
   onZoom: (zoom: number) => void;
   onPan: (pan: { x: number; y: number }) => void;
@@ -143,6 +148,16 @@ type Interaction =
   | { kind: 'brush'; keys: Set<string>; erase: boolean }
   /** 区域格子编辑的一笔：形状同 `brush`，区别只在松手后交给 `onRegionEditStroke`（改草稿，不创建选区）。 */
   | { kind: 'regionEdit'; keys: Set<string>; erase: boolean }
+  /** v0.12.0 物品搬家：按下时冻结锚点与整件物品，超过阈值才算拖动，松手落在目标格。 */
+  | {
+      kind: 'moveItem';
+      anchor: CellCoord;
+      item: NonNullable<DraftCell['item']>;
+      startX: number;
+      startY: number;
+      moved: boolean;
+      target: CellCoord | null;
+    }
   | null;
 
 export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(function EditorCanvas(
@@ -176,6 +191,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
     onDraftClear,
     onToggleRegionCell,
     onPlaceItem,
+    onMoveItem,
     onErase,
     onZoom,
     onPan,
@@ -196,6 +212,12 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
   const [labelRegionId, setLabelRegionId] = useState<string | null>(null);
   /** FEAT-E03: dragging the empty area outside the board pans it. */
   const [panning, setPanning] = useState(false);
+  /** v0.12.0：拖动中的物品 —— 目标格画虚线脚印，原位置不隐藏（拖到一半能反悔）。 */
+  const [itemDrag, setItemDrag] = useState<{
+    anchor: CellCoord;
+    item: NonNullable<DraftCell['item']>;
+    target: CellCoord | null;
+  } | null>(null);
 
   const viewRef = useRef({ zoom, pan, onZoom, onPan, onAutoCellSize });
   viewRef.current = { zoom, pan, onZoom, onPan, onAutoCellSize };
@@ -335,6 +357,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
       }
       interactionRef.current = null;
       setBrushCells([]);
+      setItemDrag(null);
       // Escape cancels an in-progress region stroke: the draft selection goes
       // away, exactly like the old anchor-then-click flow did.
       onDraftClear();
@@ -457,6 +480,23 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
         onPlaceItem(coord, size.w, size.h, fitsHere);
         return;
       }
+      // v0.12.0: 按在物品上先不开选格 —— 拖出阈值就是搬家，原地松手才当点击。
+      const anchor = findItemAnchor(cells, coord.x, coord.y);
+      if (anchor) {
+        // 仍然先选格（信息框要跟着走），拖动只是额外一件事。
+        selectCellAt(coord);
+        node.setPointerCapture?.(event.pointerId);
+        interactionRef.current = {
+          kind: 'moveItem',
+          anchor: { x: anchor.x, y: anchor.y },
+          item: anchor.item,
+          startX: event.clientX,
+          startY: event.clientY,
+          moved: false,
+          target: { x: anchor.x, y: anchor.y },
+        };
+        return;
+      }
       selectCellAt(coord);
     }
   };
@@ -524,11 +564,41 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
       setBrushCells(Array.from(interaction.keys).map((item) => item.split(',').map(Number) as Coord));
       return;
     }
+
+    if (interaction.kind === 'moveItem') {
+      // 小位移仍是点击（选格），超过阈值才认作拖动。
+      if (!interaction.moved) {
+        if (
+          Math.hypot(event.clientX - interaction.startX, event.clientY - interaction.startY) <
+          DRAG_THRESHOLD
+        ) {
+          return;
+        }
+        interaction.moved = true;
+      }
+      interaction.target = inBounds ? coord : null;
+      setItemDrag({
+        anchor: interaction.anchor,
+        item: interaction.item,
+        target: interaction.target,
+      });
+      return;
+    }
   };
 
   const handlePointerUp = (_event: ReactPointerEvent<HTMLDivElement>): void => {
     const interaction = interactionRef.current;
     interactionRef.current = null;
+
+    if (interaction?.kind === 'moveItem') {
+      setItemDrag(null);
+      if (!interaction.moved) return;
+      const target = interaction.target;
+      if (target && (target.x !== interaction.anchor.x || target.y !== interaction.anchor.y)) {
+        onMoveItem?.(interaction.anchor, target);
+      }
+      return;
+    }
 
     if (interaction?.kind === 'pan') {
       setPanning(false);
@@ -562,7 +632,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
   };
 
   /** FEAT-E04: 棋盘格上一律 `pointer`，棋盘外空白是 `grab`（兼作平移手柄，FEAT-E03）。 */
-  const cursor = panning || spaceHeld || activeTool === 'pan'
+  const cursor = panning || spaceHeld || activeTool === 'pan' || itemDrag
     ? 'grabbing'
     : hover !== null
       ? 'pointer'
@@ -702,6 +772,18 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
           }}
         />
       ) : null}
+      {itemDrag?.target ? (
+        <div
+          data-testid="item-drag-preview"
+          className="absolute border-2 border-dashed border-primary bg-primary/20"
+          style={{
+            left: itemDrag.target.x * cellSize,
+            top: itemDrag.target.y * cellSize,
+            width: itemDrag.item.w * cellSize,
+            height: itemDrag.item.h * cellSize,
+          }}
+        />
+      ) : null}
       {brushCells.map(([x, y]) => (
         <div
           key={`brush-${x}-${y}`}
@@ -721,6 +803,12 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerCancel={() => {
+        interactionRef.current = null;
+        setItemDrag(null);
+        setPanning(false);
+        setBrushCells([]);
+      }}
       onPointerLeave={() => {
         setHover(null);
         setHoverPoint(null);

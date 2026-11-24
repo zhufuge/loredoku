@@ -10,6 +10,7 @@ import {
   type Character,
   type CharacterSlotEntry,
   type Asset,
+  type GamePlacementBoard,
 } from '@loredoku/shared';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
@@ -28,6 +29,7 @@ import {
   MapRegionLabelLayer,
 } from '@/components/map/MapOverlayLayers';
 import { MapRulerStrips } from '@/components/map/MapRulerStrips';
+import { MapGamePlacementLayer } from '@/components/map/MapGameLayers';
 import { useCharacters } from '@/hooks/useCharacters';
 import { useAssets } from '@/hooks/useAssets';
 import { useHighlight } from '@/hooks/useHighlight';
@@ -50,6 +52,7 @@ import { canvasInsets, centeredPan, computeCellSizeForInsets } from '@/lib/canva
 import { cellScale, itemPadding, scaleFontSize } from '@/lib/canvasScale';
 import { canvasShadowStyle, effectiveCellSize, resolveMapStyle } from '@/lib/mapStyle';
 import { resolveHighlight } from '@/lib/highlight';
+import { avatarPlacedParticipantIds, togglePreviewAvatar } from '@/lib/gamePlacement';
 import { WORKSHOP_MIN_WIDTH_CLASS } from '@/lib/layout';
 import { readRulerVisible, saveRulerVisible } from '@/lib/rulerPreference';
 import { cn } from '@/lib/utils';
@@ -89,6 +92,9 @@ export function PuzzleViewPage(): JSX.Element {
   } = useHighlight();
   // MOD-802: single-active linkage preview — hover activates, click toggles.
   const [activation, setActivation] = useState<LinkageActivationState>(INACTIVE_ACTIVATION);
+  /** v0.12.0：点中的名册槽位（0 起）；有值时点格子就是给这位放头像。预览不落库。 */
+  const [placingIndex, setPlacingIndex] = useState<number | null>(null);
+  const [board, setBoard] = useState<GamePlacementBoard>({});
   const [showRulers, setShowRulers] = useState(() => readRulerVisible(RULER_STORAGE_KEY, false));
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -100,6 +106,8 @@ export function PuzzleViewPage(): JSX.Element {
   const [labelRegionId, setLabelRegionId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const panRef = useRef<{ x: number; y: number } | null>(null);
+  /** 平移过的那一下 click 是手势尾巴，不是落子（与游戏页同一套判定）。 */
+  const pannedRef = useRef(false);
   /** OPT-A01 §1.2: stops the automatic re-fit after a manual zoom / pan. */
   const userAdjustedRef = useRef(false);
 
@@ -311,10 +319,43 @@ export function PuzzleViewPage(): JSX.Element {
     setHover(null);
     setHoverPoint(null);
     setLabelRegionId(null);
+    setPlacingIndex(null);
+    setBoard({});
   }, [mapContext]);
 
   const handleActivation = (event: LinkageActivationEvent): void =>
     setActivation((state) => reduceLinkageActivation(state, event));
+
+  /** 名册点一下抬起 / 收起这位；抬起时同时点亮联动（与游戏页的卡片点击同构）。 */
+  const handleCardClick = (index: number): void => {
+    if (placingIndex === index) {
+      setPlacingIndex(null);
+      handleActivation({ type: 'escape' });
+      return;
+    }
+    setPlacingIndex(index);
+    handleActivation({ type: 'click', participantId: index });
+  };
+
+  /** 点格子落下当前抬起的头像；再点自己的头像格收回，点别格则搬家。 */
+  const handleBoardClick = (event: { clientX: number; clientY: number }): void => {
+    if (pannedRef.current) {
+      pannedRef.current = false;
+      return;
+    }
+    if (placingIndex === null || spaceHeld) return;
+    const coord = toCell(event.clientX, event.clientY);
+    if (!coord) return;
+    setBoard((current) => togglePreviewAvatar(current, coord, placingIndex + 1));
+  };
+
+  const placedSlotIndices = useMemo(() => {
+    const indices = new Set<number>();
+    for (const participantId of avatarPlacedParticipantIds(board)) {
+      indices.add(participantId - 1);
+    }
+    return indices;
+  }, [board]);
 
   if (detailQuery.isLoading || mapQuery.isLoading) {
     return <LoadingScreen caption="正在加载谜题…" />;
@@ -354,7 +395,7 @@ export function PuzzleViewPage(): JSX.Element {
             <span className="rounded bg-secondary px-1.5 py-0.5 text-2xs text-secondary-foreground">
               {gridSize} × {gridSize}
             </span>
-            <span className="text-xs text-muted-foreground">只读预览</span>
+            <span className="text-xs text-muted-foreground">预览</span>
           </div>
           {detailQuery.data?.description ? (
             <p className="truncate text-xs text-muted-foreground">
@@ -405,28 +446,31 @@ export function PuzzleViewPage(): JSX.Element {
           slots={slots}
           charactersById={charactersById}
           cols={draft?.rosterCols ?? null}
-          selectedSlotIndex={null}
+          selectedSlotIndex={placingIndex}
           draggingIndex={null}
           activeSlotIndex={activation.activeParticipantId}
           highlightedSlots={highlightedSlots}
           highlightColors={highlightColors}
+          placedSlotIndices={placedSlotIndices}
           readOnly
           onActivateHover={(index) => handleActivation({ type: 'enter', participantId: index })}
           onDeactivateHover={(index) => handleActivation({ type: 'leave', participantId: index })}
-          onActivateClick={(index) => handleActivation({ type: 'click', participantId: index })}
+          onActivateClick={handleCardClick}
         />
 
         <main
           ref={containerRef}
           className="relative min-h-0 flex-1 overflow-hidden bg-muted/30"
           style={{
-            cursor: spaceHeld ? 'grab' : 'default',
+            cursor: spaceHeld ? 'grab' : placingIndex !== null ? 'pointer' : 'default',
             touchAction: 'none',
           }}
+          onClick={handleBoardClick}
           onPointerDown={(event) => {
             if (event.button === 1 || spaceHeld) {
               event.currentTarget.setPointerCapture(event.pointerId);
               userAdjustedRef.current = true;
+              pannedRef.current = false;
               panRef.current = { x: event.clientX - pan.x, y: event.clientY - pan.y };
             }
           }}
@@ -435,6 +479,7 @@ export function PuzzleViewPage(): JSX.Element {
             setHover(toCell(event.clientX, event.clientY));
             setHoverPoint(toCanvasPoint(event.clientX, event.clientY));
             if (!panRef.current) return;
+            pannedRef.current = true;
             setPan({
               x: event.clientX - panRef.current.x,
               y: event.clientY - panRef.current.y,
@@ -513,6 +558,15 @@ export function PuzzleViewPage(): JSX.Element {
               padding={itemPadding(cellSize)}
               hover={hover}
               pointer={hoverPoint}
+            />
+
+            {/* v0.12.0：预览页也能点名册、点格子摆头像；只存在这一页的内存里。 */}
+            <MapGamePlacementLayer
+              board={board}
+              slots={slots}
+              charactersById={charactersById}
+              cellSize={cellSize}
+              activeParticipantId={placingIndex === null ? null : placingIndex + 1}
             />
 
             <MapRegionLabelLayer

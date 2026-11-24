@@ -1,13 +1,5 @@
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
-import { HelpCircle, Plus, Trash2, Upload, X } from 'lucide-react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { Plus, Trash2, Upload, X } from 'lucide-react';
 import {
   GAME_TOOL_ICON_KINDS,
   GAME_TOOL_ICON_LABELS,
@@ -38,6 +30,7 @@ import {
 } from '@/lib/participantLayout';
 import { Button } from '@/components/ui/button';
 import { ColorField } from '@/components/ui/color-input';
+import { PanelSection as Section } from '@/components/ui/form-section';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -135,38 +128,6 @@ function useDraft<T>(source: T, open: boolean): [T, (next: T) => void] {
   return [draft, setDraft];
 }
 
-function Hint({ text }: { text: string }): JSX.Element {
-  return (
-    <span
-      className="ml-1 inline-flex shrink-0 items-center text-muted-foreground"
-      title={text}
-      aria-label={text}
-      role="img"
-    >
-      <HelpCircle className="h-3.5 w-3.5 cursor-help" />
-    </span>
-  );
-}
-
-function Section({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  children: ReactNode;
-}): JSX.Element {
-  return (
-    <section className="space-y-2 border-b px-4 py-3 last:border-b-0">
-      <h3 className="flex items-center text-xs font-semibold text-foreground">
-        <span>{title}</span>
-        {hint ? <Hint text={hint} /> : null}
-      </h3>
-      <div className="space-y-2">{children}</div>
-    </section>
-  );
-}
 
 /** Compares the two palettes field by field (both sides already normalised). */
 function paletteEquals(a: MapLinkageColor[], b: MapLinkageColor[]): boolean {

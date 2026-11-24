@@ -23,8 +23,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ColorField } from '@/components/ui/color-input';
+import { FormActions, FormField, FormGrid, FormSection } from '@/components/ui/form-section';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { GenderBadge } from '@/components/character/GenderBadge';
 import { ImageUploader } from '@/components/asset/ImageUploader';
@@ -97,7 +97,7 @@ export function CharacterDetailForm({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
@@ -144,93 +144,100 @@ export function CharacterDetailForm({
         </div>
       </div>
 
-      <div className="grid gap-4">
-        <div className="grid gap-2">
-          <Label>名称</Label>
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="max-w-sm"
-          />
-        </div>
+      <FormSection title="基本信息">
+        <FormGrid>
+          <FormField label="名称" htmlFor="character-name">
+            <Input
+              id="character-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </FormField>
 
-        {/* v0.8.5 §8：编码放进基本信息（与 AssetDetailForm 同一处理），只读。 */}
-        <div className="grid gap-2">
-          <Label htmlFor="character-code">编码</Label>
-          <Input
-            id="character-code"
-            value={character.code}
-            readOnly
-            aria-readonly
-            className="max-w-sm font-mono text-muted-foreground"
-          />
-        </div>
+          {/* v0.8.5 §8：编码放进基本信息（与 AssetDetailForm 同一处理），只读。 */}
+          <FormField label="编码" htmlFor="character-code">
+            <Input
+              id="character-code"
+              value={character.code}
+              readOnly
+              aria-readonly
+              className="font-mono text-muted-foreground"
+            />
+          </FormField>
 
-        <div className="grid gap-2">
-          <Label htmlFor="character-gender">性别</Label>
-          {/* CLAR-601 + MOD-704: segmented control, fixed width ~130px */}
-          <div
-            id="character-gender"
-            role="radiogroup"
-            aria-label="性别"
-            className="inline-flex overflow-hidden rounded-md border"
-            style={{ width: 'max-content' }}
-          >
-            {CHARACTER_GENDERS.map((item) => {
-              const selected = gender === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setGender(item)}
-                  className={
-                    'flex items-center gap-1 px-4 py-1.5 text-sm transition-colors ' +
-                    (selected
-                      ? 'bg-secondary text-secondary-foreground'
-                      : 'bg-background text-muted-foreground hover:bg-accent')
-                  }
-                  style={{ minWidth: 60 }}
-                >
-                  <span style={{ color: GENDER_SYMBOL_COLORS[item] }}>
-                    {CHARACTER_GENDER_GLYPHS[item]}
-                  </span>
-                  <span className="ml-1">{CHARACTER_GENDER_LABELS[item]}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+          <FormField label="性别">
+            {/* CLAR-601 + MOD-704: segmented control, fixed width ~130px */}
+            <div className="flex h-10 items-center">
+              <div
+                id="character-gender"
+                role="radiogroup"
+                aria-label="性别"
+                className="inline-flex overflow-hidden rounded-md border"
+                style={{ width: 'max-content' }}
+              >
+                {CHARACTER_GENDERS.map((item) => {
+                  const selected = gender === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setGender(item)}
+                      className={
+                        'flex items-center gap-1 px-4 py-1.5 text-sm transition-colors ' +
+                        (selected
+                          ? 'bg-secondary text-secondary-foreground'
+                          : 'bg-background text-muted-foreground hover:bg-accent')
+                      }
+                      style={{ minWidth: 60 }}
+                    >
+                      <span style={{ color: GENDER_SYMBOL_COLORS[item] }}>
+                        {CHARACTER_GENDER_GLYPHS[item]}
+                      </span>
+                      <span className="ml-1">{CHARACTER_GENDER_LABELS[item]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </FormField>
 
-        <div className="grid gap-2">
-          <Label>描述</Label>
-          <Textarea
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            rows={2}
-          />
-        </div>
+          <FormField label="描述" htmlFor="character-description">
+            <Textarea
+              id="character-description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              rows={2}
+            />
+          </FormField>
+        </FormGrid>
+      </FormSection>
 
-        {/* 参与者默认值：加入谜题参与者区时的槽位主题色/编号；主题色无开关，白色即未指定，库里也少存一行（§11.4）。 */}
-        <div className="grid gap-2">
-          <Label>默认主题色</Label>
-          <ColorField value={color} commit={setColor} label="默认主题色" />
-        </div>
+      <FormSection title="参与者默认">
+        <FormGrid>
+          {/* 加入谜题参与者区时的槽位主题色/编号；主题色无开关，白色即未指定，库里也少存一行（§11.4）。 */}
+          <FormField label="默认主题色">
+            <div className="flex h-10 items-center">
+              <ColorField value={color} commit={setColor} label="默认主题色" />
+            </div>
+          </FormField>
 
-        <div className="grid gap-2">
-          <Label htmlFor="character-display-name">默认编号</Label>
-          <Input
-            id="character-display-name"
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            maxLength={CHARACTER_DISPLAY_NAME_MAX}
-            className="max-w-sm"
-            data-testid="default-display-name-input"
-          />
-        </div>
+          <FormField label="默认编号" htmlFor="character-display-name">
+            <Input
+              id="character-display-name"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              maxLength={CHARACTER_DISPLAY_NAME_MAX}
+              data-testid="default-display-name-input"
+            />
+          </FormField>
+        </FormGrid>
+      </FormSection>
 
+      <FormSection title="外观">
         <AppearanceField
+          showLabel={false}
           mode={appearanceMode}
           onModeChange={setAppearanceMode}
           bgColor={bgColor}
@@ -254,13 +261,13 @@ export function CharacterDetailForm({
             onDelete={() => setConfirmDeleteAvatar(true)}
           />
         </AppearanceField>
-      </div>
+      </FormSection>
 
-      <div className="flex justify-end gap-2 border-t pt-4">
+      <FormActions>
         <Button onClick={handleSave} disabled={updateMutation.isPending}>
           {updateMutation.isPending ? '保存中…' : '保存'}
         </Button>
-      </div>
+      </FormActions>
 
       <AlertDialog
         open={confirmDeleteAvatar}

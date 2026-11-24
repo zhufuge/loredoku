@@ -22,8 +22,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { FormField, FormGrid } from '@/components/ui/form-section';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import {
   useDeleteAssetVariantImage,
@@ -153,18 +153,19 @@ export function AssetVariantCard({
 
       {collapsed ? null : (
         <>
-          <div className="grid gap-4">
-            <div className="grid max-w-xs gap-2">
-              <Label>形态名称</Label>
-              <Input value={name} onChange={(event) => setName(event.target.value)} />
-            </div>
+          <FormGrid className="gap-x-6">
+            <FormField label="形态名称" htmlFor={`variant-name-${variant.id}`}>
+              <Input
+                id={`variant-name-${variant.id}`}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </FormField>
 
-            <div className="grid gap-2">
-              <Label>图片填充方式</Label>
+            <FormField label="图片填充方式">
               <Select
                 value={fitMode}
                 onChange={(event) => setFitMode(event.target.value as AssetFitMode)}
-                className="max-w-xs"
               >
                 {(['cover', 'contain'] as AssetFitMode[]).map((value) => (
                   <option key={value} value={value}>
@@ -172,73 +173,78 @@ export function AssetVariantCard({
                   </option>
                 ))}
               </Select>
-            </div>
+            </FormField>
 
-            <AppearanceField
-              mode={appearanceMode}
-              onModeChange={setAppearanceMode}
-              bgColor={bgColor}
-              onBgColorChange={setBgColor}
-            >
-              <ImageUploader
-                imageUrl={variant.imageUrl}
-                thumbUrl={variant.imageThumbUrl}
-                uploading={uploadMutation.isPending}
-                deleting={deleteImageMutation.isPending}
-                onUpload={(file) =>
-                  uploadMutation.mutate(
-                    { assetId: asset.id, variantId: variant.id, file },
-                    // 传完就站在图片这一侧，别把纯色形态又切回去。
-                    { onSuccess: () => setAppearanceMode('image') },
-                  )
-                }
-                onDelete={() => setConfirmDeleteImage(true)}
-              />
-            </AppearanceField>
+            <FormField label="外观" wide>
+              <AppearanceField
+                showLabel={false}
+                mode={appearanceMode}
+                onModeChange={setAppearanceMode}
+                bgColor={bgColor}
+                onBgColorChange={setBgColor}
+              >
+                <ImageUploader
+                  imageUrl={variant.imageUrl}
+                  thumbUrl={variant.imageThumbUrl}
+                  uploading={uploadMutation.isPending}
+                  deleting={deleteImageMutation.isPending}
+                  onUpload={(file) =>
+                    uploadMutation.mutate(
+                      { assetId: asset.id, variantId: variant.id, file },
+                      // 传完就站在图片这一侧，别把纯色形态又切回去。
+                      { onSuccess: () => setAppearanceMode('image') },
+                    )
+                  }
+                  onDelete={() => setConfirmDeleteImage(true)}
+                />
+              </AppearanceField>
+            </FormField>
 
             {asset.type === 'item' ? (
-              <div className="grid gap-2">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={multiCell}
-                    onChange={(event) => setMultiCell(event.target.checked)}
-                    className="h-4 w-4"
-                  />
-                  占多格
-                </label>
-                {multiCell ? (
-                  <div className="flex flex-wrap items-center gap-3 pl-6">
-                    <label className="flex items-center gap-2 text-sm">
-                      宽
-                      <Input
-                        type="number"
-                        min={ASSET_VARIANT_FOOTPRINT_MIN}
-                        max={ASSET_VARIANT_FOOTPRINT_MAX}
-                        value={footprintW}
-                        onChange={(event) => setFootprintW(Number(event.target.value))}
-                        className="w-20"
-                      />
-                    </label>
-                    <label className="flex items-center gap-2 text-sm">
-                      高
-                      <Input
-                        type="number"
-                        min={ASSET_VARIANT_FOOTPRINT_MIN}
-                        max={ASSET_VARIANT_FOOTPRINT_MAX}
-                        value={footprintH}
-                        onChange={(event) => setFootprintH(Number(event.target.value))}
-                        className="w-20"
-                      />
-                    </label>
-                    <span className="text-xs text-muted-foreground">
-                      放置时以左上角那一格为基准
-                    </span>
-                  </div>
-                ) : null}
-              </div>
+              <FormField label="占格" wide>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="flex h-10 items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={multiCell}
+                      onChange={(event) => setMultiCell(event.target.checked)}
+                      className="h-4 w-4"
+                    />
+                    占多格
+                  </label>
+                  {multiCell ? (
+                    <>
+                      <label className="flex items-center gap-2 text-sm">
+                        宽
+                        <Input
+                          type="number"
+                          min={ASSET_VARIANT_FOOTPRINT_MIN}
+                          max={ASSET_VARIANT_FOOTPRINT_MAX}
+                          value={footprintW}
+                          onChange={(event) => setFootprintW(Number(event.target.value))}
+                          className="w-20"
+                        />
+                      </label>
+                      <label className="flex items-center gap-2 text-sm">
+                        高
+                        <Input
+                          type="number"
+                          min={ASSET_VARIANT_FOOTPRINT_MIN}
+                          max={ASSET_VARIANT_FOOTPRINT_MAX}
+                          value={footprintH}
+                          onChange={(event) => setFootprintH(Number(event.target.value))}
+                          className="w-20"
+                        />
+                      </label>
+                      <span className="text-xs text-muted-foreground">
+                        放置时以左上角那一格为基准
+                      </span>
+                    </>
+                  ) : null}
+                </div>
+              </FormField>
             ) : null}
-          </div>
+          </FormGrid>
 
           <div className="mt-4 flex justify-end">
             <Button size="sm" onClick={() => void handleSave()} disabled={saving}>

@@ -372,16 +372,19 @@ export function ParticipantDrawer({
                     {clue.length} / {CLUE_MAX}
                   </span>
                 </div>
-                {/* Live bold preview */}
+                {/* Live bold preview — 标出来，免得读成第二个输入框 */}
                 {clue.trim() ? (
-                  <div className="rounded-md border bg-muted/30 px-3 py-2 text-xs">
-                    {parseClue(clue).map((seg, i) =>
-                      seg.bold ? (
-                        <strong key={i}>{seg.text}</strong>
-                      ) : (
-                        <span key={i}>{seg.text}</span>
-                      ),
-                    )}
+                  <div className="space-y-1">
+                    <p className="text-2xs text-muted-foreground">预览</p>
+                    <div className="rounded-md border bg-muted/30 px-3 py-2 text-xs">
+                      {parseClue(clue).map((seg, i) =>
+                        seg.bold ? (
+                          <strong key={i}>{seg.text}</strong>
+                        ) : (
+                          <span key={i}>{seg.text}</span>
+                        ),
+                      )}
+                    </div>
                   </div>
                 ) : null}
               </div>
@@ -389,7 +392,7 @@ export function ParticipantDrawer({
               {/* MOD-801: 联动 module — one flat list, no tabs */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-medium">联动</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground">联动</h3>
                   <Button
                     type="button"
                     size="sm"
@@ -452,7 +455,7 @@ export function ParticipantDrawer({
               {/* FEAT-E01 (docs/v0.4.1.md §7): 位置条件 — a list of allowed cells */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-medium">位置条件</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground">位置条件</h3>
                   <Button
                     type="button"
                     size="sm"

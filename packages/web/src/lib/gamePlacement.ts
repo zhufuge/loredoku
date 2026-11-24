@@ -391,6 +391,31 @@ export function placeParticipant(
 }
 
 /** SPEC-G04 §10.1: `×` replaces any numbers-only cell and blocks a new one. */
+/**
+ * v0.12.0 谜题预览：点一下名册就抬起一位，点格子落下头像，再点自己的头像格收回。
+ * 预览不判卷，所以既不铺自动 ×、也不扫掉别格的编号 —— 那是游戏页 `placeParticipant`
+ * 的后果，不属于「看看摆在哪」。
+ */
+export function togglePreviewAvatar(
+  board: GamePlacementBoard,
+  { x, y }: CellCoord,
+  participantId: number,
+): GamePlacementBoard {
+  const key = cellKey(x, y);
+  const own = placementAt(board, x, y);
+  /** 再点一次自己的头像格 = 收回；别格照旧，由下面的复制顺手搬走旧位置。 */
+  const toggleOff = own?.kind === 'participant' && own.index === participantId;
+  const next: GamePlacementBoard = {};
+  for (const [otherKey, placement] of Object.entries(board)) {
+    if (!placement) continue;
+    if (toggleOff && otherKey === key) continue;
+    if (placement.kind === 'participant' && placement.index === participantId) continue;
+    next[otherKey] = placement;
+  }
+  if (!toggleOff) next[key] = { kind: 'participant', index: participantId };
+  return next;
+}
+
 export function placeForbidden(
   state: GamePlacementState,
   input: { x: number; y: number; blockingCells: Set<string> },

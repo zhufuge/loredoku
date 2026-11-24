@@ -20,8 +20,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { FormActions, FormField, FormGrid, FormSection } from '@/components/ui/form-section';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { SegmentedRadio } from '@/components/ui/segmented-radio';
 import {
   useCreateAssetVariant,
@@ -102,7 +102,7 @@ export function AssetDetailForm({ asset, onRequestDelete }: AssetDetailFormProps
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">{asset.name}</h2>
@@ -146,85 +146,79 @@ export function AssetDetailForm({ asset, onRequestDelete }: AssetDetailFormProps
         </div>
       </div>
 
-      <section className="grid gap-4">
-        <h3 className="text-sm font-medium text-muted-foreground">基本信息</h3>
-        <div className="grid gap-2">
-          <Label>名称</Label>
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="max-w-sm"
-          />
-        </div>
-
-        {/* v0.8.5 §8：编码是**信息**，不是标题的附注 —— 它跟名称并排站在基本信息里，
-            只读即可（不用再写一行「不可修改」，改不动这件事由框本身表达）。
-            用 `readOnly` 而不是 `disabled`：值还要能选中、复制到联动的 JSON 里。 */}
-        <div className="grid gap-2">
-          <Label htmlFor="asset-code">编码</Label>
-          <Input
-            id="asset-code"
-            value={asset.code}
-            readOnly
-            aria-readonly
-            className="max-w-sm font-mono text-muted-foreground"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="grid gap-2">
-            <Label>类型</Label>
-            {/* FEAT-O11 (docs/v0.5.4.md §5.4): buttons instead of a dropdown. */}
-            <SegmentedRadio
-              ariaLabel="类型"
-              value={type}
-              options={ASSET_TYPE_OPTIONS}
-              onChange={(next) => setType(next as Asset['type'])}
+      <FormSection title="基本信息">
+        <FormGrid>
+          <FormField label="名称" htmlFor="asset-name">
+            <Input
+              id="asset-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
             />
-          </div>
-          {/* A background asset is never blocking, so the checkbox would be a
-              lie — it is only offered for 物品. */}
-          {blockable ? (
-            <label className="mt-6 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={blocking}
-                onChange={(event) => setBlocking(event.target.checked)}
-                className="h-4 w-4"
-              />
-              阻挡
-            </label>
-          ) : null}
-          {/* 勾选后这个物品放在「背景修饰层」——与背景、物品同格共存，
-              所以它和「阻挡」一样只对物品开放（背景资源本来就铺满整格）。 */}
-          {blockable ? (
-            <label className="mt-6 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={decoration}
-                onChange={(event) => setDecoration(event.target.checked)}
-                className="h-4 w-4"
-              />
-              背景修饰
-            </label>
-          ) : null}
-        </div>
+          </FormField>
 
-        <div className="flex justify-end border-t pt-4">
+          {/* v0.8.5 §8：编码是**信息**，不是标题的附注 —— 它跟名称并排站在基本信息里，
+              只读即可（不用再写一行「不可修改」，改不动这件事由框本身表达）。
+              用 `readOnly` 而不是 `disabled`：值还要能选中、复制到联动的 JSON 里。 */}
+          <FormField label="编码" htmlFor="asset-code">
+            <Input
+              id="asset-code"
+              value={asset.code}
+              readOnly
+              aria-readonly
+              className="font-mono text-muted-foreground"
+            />
+          </FormField>
+
+          <FormField label="类型" wide={!blockable}>
+            <div className="flex h-10 items-center">
+              {/* FEAT-O11 (docs/v0.5.4.md §5.4): buttons instead of a dropdown. */}
+              <SegmentedRadio
+                ariaLabel="类型"
+                value={type}
+                options={ASSET_TYPE_OPTIONS}
+                onChange={(next) => setType(next as Asset['type'])}
+              />
+            </div>
+          </FormField>
+          {/* 背景资源铺满整格，「阻挡 / 背景修饰」这两个开关只对物品有意义。 */}
+          {blockable ? (
+            <FormField label="行为">
+              <div className="flex h-10 flex-wrap items-center gap-x-6 gap-y-2">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={blocking}
+                    onChange={(event) => setBlocking(event.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  阻挡
+                </label>
+                {/* 勾选后这个物品放在「背景修饰层」——与背景、物品同格共存。 */}
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={decoration}
+                    onChange={(event) => setDecoration(event.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  背景修饰
+                </label>
+              </div>
+            </FormField>
+          ) : null}
+        </FormGrid>
+
+        <FormActions>
           <Button onClick={() => void handleSave()} disabled={saving}>
             {saving ? '保存中…' : '保存'}
           </Button>
-        </div>
-      </section>
+        </FormActions>
+      </FormSection>
 
-      <section className="grid gap-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-medium">形态</h3>
-            <p className="text-xs text-muted-foreground">
-              每个形态有自己的外观；放置时从这些形态里任选其一。
-            </p>
-          </div>
+      <FormSection
+        title="形态"
+        description="每个形态有自己的外观；放置时从这些形态里任选其一。"
+        action={
           <Button
             variant="outline"
             size="sm"
@@ -233,8 +227,8 @@ export function AssetDetailForm({ asset, onRequestDelete }: AssetDetailFormProps
           >
             {createVariantMutation.isPending ? '添加中…' : '添加形态'}
           </Button>
-        </div>
-
+        }
+      >
         <div className="grid gap-3">
           {asset.variants.map((variant) => (
             <AssetVariantCard
@@ -246,7 +240,7 @@ export function AssetDetailForm({ asset, onRequestDelete }: AssetDetailFormProps
             />
           ))}
         </div>
-      </section>
+      </FormSection>
 
       <AlertDialog
         open={deleteTarget !== null}

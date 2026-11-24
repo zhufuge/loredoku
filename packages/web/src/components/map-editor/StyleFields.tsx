@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { HelpCircle } from 'lucide-react';
+import { Hint } from '@/components/ui/hint';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+
+export { Hint } from '@/components/ui/hint';
 
 /** The number / colour controls the two info drawers share. They used to live inside `MapInfoDrawer`; the region branch of `EditorInfoDrawer` needed the exact same behaviour (write-through on every keystroke, blur only rolls back non-numeric text), so they moved here — one implementation, two hosts. */
 
@@ -84,20 +86,6 @@ export function NumberField({
   );
 }
 
-/** SPEC-F01: every explanation lives behind a circular question-mark icon that trails the label — no more `title` on the label itself and no more grey paragraphs floating under the fields. */
-export function Hint({ text }: { text: string }): JSX.Element {
-  return (
-    <span
-      className="ml-1 inline-flex shrink-0 items-center text-muted-foreground"
-      title={text}
-      aria-label={text}
-      role="img"
-    >
-      <HelpCircle className="h-3.5 w-3.5 cursor-help" />
-    </span>
-  );
-}
-
 export function Row({
   label,
   hint,
@@ -108,7 +96,7 @@ export function Row({
   children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
       <Label className="flex items-center whitespace-nowrap text-2xs font-normal text-muted-foreground">
         <span>{label}</span>
         {hint ? <Hint text={hint} /> : null}

@@ -88,6 +88,13 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
     });
   }
 
+  /** 分区里的保存按钮。v0.12.1 起每个可编辑分区各有一枚「保存」， 所以先按分区 id 缩范围 —— 全页找会点到第一个分区去。 */
+  function saveButton(scope: ParentNode | null): HTMLButtonElement | undefined {
+    return Array.from(scope?.querySelectorAll('button') ?? []).find(
+      (node) => node.textContent?.trim() === '保存',
+    );
+  }
+
   /** 改一个输入框的值。React 认原型上的 setter，直接赋值它看不见。 */
   function type(input: HTMLInputElement, value: string): void {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -117,28 +124,26 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
     container.remove();
   });
 
-  it('编辑地图初始样式：改一项线宽，保存写回 data.style（其余键原样带着）', () => {
+  it('地图初始样式：改一项线宽，保存写回 data.style（其余键原样带着）', async () => {
     render();
-    act(() => button('编辑地图初始样式')?.click());
 
     const width = document.querySelector<HTMLInputElement>('#theme-style-gridSeparator\\.width');
     expect(width).not.toBeNull();
-    type(width as HTMLInputElement, '4');
-    act(() => button('保存')?.click());
+    type(width as HTMLInputElement, '6');
+    await act(async () => saveButton(document.querySelector('#style'))?.click());
 
     expect(updateMutate).toHaveBeenCalledTimes(1);
     const payload = updateMutate.mock.calls[0]?.[0] as {
       data: { version: number; style: { gridSeparator: { width: number } } };
     };
     expect(payload.data.version).toBe(1);
-    expect(payload.data.style.gridSeparator.width).toBe(4);
+    expect(payload.data.style.gridSeparator.width).toBe(6);
   });
 
-  it('编辑难度分级：加一档后保存，写回 data.difficultyLevels', () => {
+  it('难度分级：加一档后保存，写回 data.difficultyLevels', async () => {
     render();
-    act(() => button('编辑难度分级')?.click());
     act(() => button('添加一档')?.click());
-    act(() => button('保存')?.click());
+    await act(async () => saveButton(document.querySelector('#tiers'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as {
       data: { difficultyLevels?: Array<{ level: number; label: string }> };
@@ -149,19 +154,18 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
   });
 
   /** 颜色是**可选**的：选了才写进 `data`。而「改了色」必须让它不再等于内置五档 —— 否则 `isBuiltIn` 会把 `difficultyLevels` 删掉，保存后颜色跟着没了，界面上就是「改了色但没生效」（同一个坑 v0.8.3 在名字上踩过一次）。 */
-  it('改一档的颜色：hex 提交后写回带 color 的那一档', () => {
+  it('改一档的颜色：hex 提交后写回带 color 的那一档', async () => {
     render();
-    act(() => button('编辑难度分级')?.click());
 
     const hex = document.querySelector<HTMLInputElement>(
-      '[role="dialog"] input[aria-label="第 1 档颜色（hex）"]',
+      '#tiers input[aria-label="第 1 档颜色（hex）"]',
     ) as HTMLInputElement;
     expect(hex).not.toBeNull();
     type(hex, '#7c3aed');
     act(() => {
       hex.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
-    act(() => button('保存')?.click());
+    await act(async () => saveButton(document.querySelector('#tiers'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as {
       data: { difficultyLevels?: Array<{ level: number; label: string; color?: string }> };
@@ -171,7 +175,7 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
   });
 
   /** v0.8.6 §1：方格大小从清单里拿掉了，「恢复默认」就不能再顺手把它拨回 `null`。 作者看不见那一项，也改不到它 —— 那它就不该被改掉。 */
-  it('恢复默认只动清单上的字段，方格大小原样写回', () => {
+  it('恢复默认只动清单上的字段，方格大小原样写回', async () => {
     render({
       ...themeRef,
       data: {
@@ -183,9 +187,8 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
         },
       },
     });
-    act(() => button('编辑地图初始样式')?.click());
     act(() => button('恢复默认')?.click());
-    act(() => button('保存')?.click());
+    await act(async () => saveButton(document.querySelector('#style'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as {
       data: { style: { cellSize: number | null; gridSeparator: { width: number } } };
@@ -195,14 +198,13 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
   });
 
   /** 回归：改名字**不改 key**，所以第一版那道 `isBuiltIn` 判断（只比 key）把这次编辑当成了「还是内置五档」，`difficultyLevels` 被删掉 → 保存后名字又变回去。 作者看到的就是「保存不生效」。名字恰恰是这一屏唯一能自定义的东西之一。 */
-  it('只改名字也要写回 —— 名字正是要存的东西', () => {
+  it('只改名字也要写回 —— 名字正是要存的东西', async () => {
     render();
-    act(() => button('编辑难度分级')?.click());
     const input = document.querySelector<HTMLInputElement>(
-      '[role="dialog"] input[aria-label="第 1 档名称"]',
+      '#tiers input[aria-label="第 1 档名称"]',
     ) as HTMLInputElement;
     type(input, '入门');
-    act(() => button('保存')?.click());
+    await act(async () => saveButton(document.querySelector('#tiers'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as {
       data: { difficultyLevels?: Array<{ level: number; label: string; color?: string }> };
@@ -211,24 +213,75 @@ describe('ThemeOverviewPage（v0.8.3）', () => {
     expect(payload.data.difficultyLevels?.[0]).toEqual({ level: 1, label: '入门' });
   });
 
-  it('什么都没改就保存，不带 difficultyLevels —— 等同「没配过」', () => {
+  /** 没改动时该分区的「保存」是灰的：空写一次会刷新 `updatedAt`，也会让「是不是刚存过」变得不可信。 */
+  it('没改动时保存是灰的，不写回空 payload', () => {
     render();
-    act(() => button('编辑难度分级')?.click());
-    act(() => button('保存')?.click());
+
+    expect(saveButton(document.querySelector('#info'))?.disabled).toBe(true);
+    expect(saveButton(document.querySelector('#style'))?.disabled).toBe(true);
+    expect(saveButton(document.querySelector('#tiers'))?.disabled).toBe(true);
+    expect(updateMutate).not.toHaveBeenCalled();
+  });
+
+  /** v0.12.1：基本信息从弹窗搬进分区。`data` 是整份覆盖，所以保存必须把当前 `data` 铺开 —— 漏掉就会把 `style` / `difficultyLevels` 一次清空。 */
+  it('基本信息：只改名字，保存带上整份 data，accent 原样留着', async () => {
+    render({ ...themeRef, data: { version: 1, accent: '#9E3D3D' } });
+    type(document.querySelector<HTMLInputElement>('#theme-name') as HTMLInputElement, '金陵');
+
+    await act(async () => saveButton(document.querySelector('#info'))?.click());
+
+    const payload = updateMutate.mock.calls[0]?.[0] as {
+      name: string;
+      description: string | null;
+      data: Record<string, unknown>;
+    };
+    expect(payload.name).toBe('金陵');
+    expect(payload.description).toBe('大观园里的推理。');
+    expect(payload.data['accent']).toBe('#9E3D3D');
+    /** 字体没动就不带这个键 —— 空串等于「默认衬线」，写进去反而把旧主题钉死了。 */
+    expect(payload.data['fontFamily']).toBeUndefined();
+  });
+
+  /** 主题字体（v0.12.1 起并入基本信息）：换一支字，跟分区一起保存。 */
+  it('基本信息：换主题字体，保存写回 fontFamily', async () => {
+    render(themeRef);
+    const select = document.querySelector<HTMLSelectElement>('#theme-title-font-family');
+    const option = Array.from(select?.options ?? []).find((node) => node.value !== '');
+    expect(select).not.toBeNull();
+    expect(option).toBeTruthy();
+    act(() => {
+      if (!select || !option) return;
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    await act(async () => saveButton(document.querySelector('#info'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
-    expect('difficultyLevels' in payload.data).toBe(false);
+    expect(payload.data['fontFamily']).toBe(option?.value);
+  });
+
+  /** 「没设过」与「选了某个颜色」是两回事：清除要删键，而不是写一个空字符串。 */
+  it('基本信息：清除识别色，data 里删掉 accent 这个键', async () => {
+    render({ ...themeRef, data: { version: 1, accent: '#9E3D3D' } });
+    const clear = Array.from(document.querySelectorAll<HTMLButtonElement>('#info button')).find(
+      (node) => node.textContent?.trim() === '清除',
+    );
+    act(() => clear?.click());
+    await act(async () => saveButton(document.querySelector('#info'))?.click());
+
+    const payload = updateMutate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
+    expect('accent' in payload.data).toBe(false);
   });
 
   /** 「恢复内置五档」不是写一份和内置一模一样的数组 —— 它把 `difficultyLevels` 这个键**删掉**，回到「没配过」。以后内置改了，这类主题跟着改。 */
-  it('恢复内置五档后保存，payload 里没有 difficultyLevels 这个键', () => {
+  it('恢复内置五档后保存，payload 里没有 difficultyLevels 这个键', async () => {
     render({
       ...themeRef,
       data: { version: 1, difficultyLevels: [{ level: 1, label: '热身' }] },
     });
-    act(() => button('编辑难度分级')?.click());
     act(() => button('恢复内置五档')?.click());
-    act(() => button('保存')?.click());
+    await act(async () => saveButton(document.querySelector('#tiers'))?.click());
 
     const payload = updateMutate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
     expect('difficultyLevels' in payload.data).toBe(false);
