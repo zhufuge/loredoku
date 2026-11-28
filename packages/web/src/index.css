@@ -852,11 +852,12 @@
     transition: --link-hole var(--motion-tint) var(--motion-ease-spread);
   }
 
-  /* 背景音乐播放中的图标（v0.12.0）：三条竖线错拍起伏。高度读父级的百分比，
+  /* 背景音乐播放中的图标（v0.12.0）：三条竖线错拍起伏，从中间向上下长，像一段波形。
+     高度读父级的百分比，对齐取 center，柱子才会以中线为轴向两头长；
      错拍靠负的 animation-delay —— 三条从不同相位起跳，不会整齐地一起呼吸。 */
   .bgm-eq {
     display: inline-flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
     gap: 2px;
   }
