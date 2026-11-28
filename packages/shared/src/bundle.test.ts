@@ -236,4 +236,15 @@ describe('buildBundleManifest 的主题难度分级', () => {
     const plain = buildBundleManifest(input({ code: 'hlm', name: '红楼梦', description: null }));
     expect('fontFamily' in plain.theme).toBe(false);
   });
+
+  /** v0.12.0：列表页背景音乐。manifest 里是**包内路径**（`audio/<文件名>`），音频文件由打包侧塞进包。 */
+  it('背景音乐透传，没配就不写键', () => {
+    const withMusic = buildBundleManifest(
+      input({ code: 'hlm', name: '红楼梦', description: null, music: 'audio/hlm_bgm_list.mp3' }),
+    );
+    expect(withMusic.theme.music).toBe('audio/hlm_bgm_list.mp3');
+
+    const plain = buildBundleManifest(input({ code: 'hlm', name: '红楼梦', description: null }));
+    expect('music' in plain.theme).toBe(false);
+  });
 });

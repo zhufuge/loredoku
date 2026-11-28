@@ -7,6 +7,7 @@ import { useImagePreload } from '@/hooks/useImagePreload';
 import { useThemes } from '@/hooks/useThemes';
 import { resolveDifficultyTiers, resolveGameListTexts } from '@loredoku/shared';
 import { readGameCompletion, type GameCompletion } from '@/lib/gameCompletion';
+import { audioUrlOf } from '@/lib/audio';
 import { readLastLeftAt, readLastLeftElapsed } from '@/lib/gameTimer';
 import { gameCoverUrls } from '@/lib/pageImages';
 import { workshopPath } from '@/lib/workspace';
@@ -81,6 +82,8 @@ export function GamesPage(): JSX.Element {
       themeName={theme?.name ?? null}
       description={theme?.description ?? null}
       titleFontFamily={theme?.data.fontFamily ?? null}
+      /* 主题页选的背景音乐（v0.12.0）；没配 = null = 不画那颗按钮。 */
+      musicSrc={audioUrlOf(theme?.data.music)}
       texts={texts}
       allCount={allGames.length}
       passedCount={completions.size}

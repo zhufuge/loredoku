@@ -7,6 +7,7 @@ import { GameListShell } from '@/components/game/GameListShell';
 import { GameCard } from '@/components/game/GameCard';
 import {
   bundleDifficultyTiers,
+  bundleFileUrl,
   bundleRoot,
   bundleStorageId,
   gameHrefOf,
@@ -89,6 +90,8 @@ export function PlayerHomePage(): JSX.Element {
       themeName={manifest?.theme.name ?? null}
       description={manifest?.theme.description ?? null}
       titleFontFamily={manifest?.theme.fontFamily ?? null}
+      /* 背景音乐（v0.12.0）：manifest 里存的是包内路径 `audio/<文件名>`，音频由打包时塞进包。 */
+      musicSrc={bundleFileUrl(bundleRoot(code), manifest?.theme.music)}
       texts={texts}
       allCount={games.length}
       passedCount={completions.size}

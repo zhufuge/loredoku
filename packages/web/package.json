@@ -11,7 +11,7 @@
     "preview:player": "node scripts/player.mjs preview",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "fonts": "node scripts/build-fonts.mjs",
+    "fonts": "node scripts/fonts/build-fonts.mjs",
     "test": "vitest run",
     "lint": "echo \"(web) no lint configured yet\""
   },

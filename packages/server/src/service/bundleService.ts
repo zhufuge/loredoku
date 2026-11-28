@@ -216,6 +216,8 @@ export async function buildThemeBundle(
       ...(themeData?.gameList ? { gameList: themeData.gameList } : {}),
       // 列表页标题的字体（v0.11.10），同上。
       ...(themeData?.fontFamily ? { fontFamily: themeData.fontFamily } : {}),
+      // 列表页背景音乐（v0.12.0）：音频文件不进 git，包里的位置由打包侧放（audio/<文件名>）。
+      ...(themeData?.music ? { music: `audio/${themeData.music}` } : {}),
     },
     exportedAt,
     games: manifestGames,

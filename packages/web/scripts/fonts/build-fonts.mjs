@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** v0.7.4 (docs/v0.7.4.md §2.6): 把 `fonts-source/` 里的字体裁成 woff2 输出到 `src/assets/fonts/`（后者才是被打包、被下发的那份）—— 不裁字 24.7 MB，裁到 GB2312 一级 + ASCII + 标点约 800 KB，这一刀才是数量级的差别。 */
+/** v0.7.4 (docs/v0.7.4.md §2.6): 把 `fonts/source/` 里的字体裁成 woff2 输出到 `fonts/`（后者才是被打包、被下发的那份）—— 不裁字 24.7 MB，裁到 GB2312 一级 + ASCII + 标点约 800 KB，这一刀才是数量级的差别。 */
 
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const WEB_ROOT = resolve(HERE, '..');
+const WEB_ROOT = resolve(HERE, '../..');
 
-const DEFAULT_SRC = resolve(WEB_ROOT, 'fonts-source');
-const DEFAULT_OUT = resolve(WEB_ROOT, 'src/assets/fonts');
+const DEFAULT_SRC = resolve(WEB_ROOT, 'fonts/source');
+const DEFAULT_OUT = resolve(WEB_ROOT, 'fonts');
 
 /** `common` 只覆盖 GB2312 **一级**（3755 字），一级之外的字会被裁掉 —— 渲染时靠回退链顶上，代价是那一个字不是手写体。「薇」就是这么丢的。 这份表是**跟着仓库走**的补字清单（不是运行时数据）：谁遇到缺字就往里加一行， 重跑一次 `npm run fonts` 即可；字号只有几 KB，比把整档换成 `gb2312`（约 1.6 MB） 便宜得多。 */
 const SUPPLEMENT_FILE = resolve(HERE, 'font-extra-chars.txt');
@@ -131,11 +131,11 @@ export function parseArgs(argv) {
 
 function usage() {
   return [
-    '把 fonts-source/ 里的字体裁成 woff2，输出到 src/assets/fonts/',
+    '把 fonts/source/ 里的字体裁成 woff2，输出到 fonts/',
     '',
     '  --charset common|gb2312|full|file:<path>   字集，默认 common（约 3755 汉字）',
     '  --extra <chars|file:<path>>                追加字（可重复），如 --extra 薇',
-    '  --no-extra                                 不并入 scripts/font-extra-chars.txt',
+    '  --no-extra                                 不并入 scripts/fonts/font-extra-chars.txt',
     '  --budget <KB>                              单款体积预警线，默认 1200',
     '  --strict                                   有文件超预算时以非零码退出',
     '  --src <dir> / --out <dir>                  换目录',

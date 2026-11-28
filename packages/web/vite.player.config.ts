@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 // eslint-disable-next-line import/extensions
 import { bundleAssets } from './scripts/bundleAssets.mjs';
-import { fontSubsetPlugin } from './scripts/fontSubset.mjs';
+import { fontSubsetPlugin } from './scripts/fonts/fontSubset.mjs';
 import { resolveBundlePath } from './scripts/playerEnv.mjs';
 
 /** v0.9.0（docs/v0.9.0.md §8）：播放器（工坊之外第二份产物）的构建配置 —— base `/loredoku/`、入口 `player.html`、`bundleAssets()`。

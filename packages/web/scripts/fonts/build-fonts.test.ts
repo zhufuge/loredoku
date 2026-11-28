@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 const run = promisify(execFile);
 // jsdom 环境下 `import.meta.url` 是 http:// 的，不能用它定位脚本 —— vitest 的
 // 工作目录就是 packages/web。
-const script = join(process.cwd(), 'scripts/build-fonts.mjs');
+const script = join(process.cwd(), 'scripts/fonts/build-fonts.mjs');
 
 async function cli(args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
   try {
@@ -53,7 +53,7 @@ describe('build-fonts CLI', () => {
 /** 补字清单是「谁遇到缺字谁加一行」的人工清单，被误删不会让构建报错 —— 只是那个字悄悄退回系统字体。这里把「雯 / 麝 / 怡」钉在清单上：它们要进 `font-kai`，才能和名册里的晴雯、麝月、怡红院用同一种手写体。 */
 describe('补字清单（v0.9.4）', () => {
   it('雯 / 麝 / 怡 都在清单里，且清单不带 # 注释进字集', async () => {
-    const text = await readFile(join(process.cwd(), 'scripts/font-extra-chars.txt'), 'utf8');
+    const text = await readFile(join(process.cwd(), 'scripts/fonts/font-extra-chars.txt'), 'utf8');
     for (const ch of ['薇', '雯', '麝', '怡']) expect(text).toContain(ch);
   });
 });

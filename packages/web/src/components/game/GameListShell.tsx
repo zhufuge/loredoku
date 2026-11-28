@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Gamepad2 } from 'lucide-react';
+import { ArrowRight, Gamepad2, Music } from 'lucide-react';
 import {
   fontFamilyStack,
   formatGameListCount,
@@ -14,6 +14,23 @@ import { PetalField } from '@/components/common/PetalField';
 import { DifficultyFilter } from '@/components/game/DifficultyFilter';
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+
+/** 背景音乐音量：人声乐器都轻，压到 0.4 只当背景。 */
+const BGM_VOLUME = 0.4;
+
+/**
+ * 播放中的那颗图标：三条竖线错拍起伏（v0.12.0）。比一个静止的音符更明确「正在响」，
+ * 也顺便说明了这是一颗开关。纯装饰，动效在 `index.css` 的 `.bgm-eq` 里，减少动态下会停成三根静止的短柱。
+ */
+function EqualizerIcon() {
+  return (
+    <span className="bgm-eq h-4 w-4 text-primary" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
 
 /**
  * 关卡列表页的骨架（v0.11.10）。工坊的 `/:code/play` 与播放器的 `/loredoku/:code/play` 长的是同一张脸：
@@ -31,6 +48,8 @@ export interface GameListShellProps<G extends { slug: string; difficulty: number
   description?: string | null;
   /** 标题字体：与地图区域标签同一套名字，缺席 = 页面自己的衬线。 */
   titleFontFamily?: string | null;
+  /** 背景音乐的地址（v0.12.0）：主题页选的那一首，由调用方翻译。**缺席 = 这个主题没配音乐，不画那颗按钮**。 */
+  musicSrc?: string | null;
   texts: GameListTexts;
   /** 这个主题一共几关（含所有档）；「N 关可玩」用**全部**，切档不该让数字变小。 */
   allCount: number;
@@ -62,6 +81,7 @@ export function GameListShell<G extends { slug: string; difficulty: number }>({
   themeName,
   description,
   titleFontFamily,
+  musicSrc,
   texts,
   allCount,
   passedCount,
@@ -86,6 +106,41 @@ export function GameListShell<G extends { slug: string; difficulty: number }>({
   const [scrollRoom, setScrollRoom] = useState(0);
   const headerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+
+  /** 背景音乐默认关：第一次点开才建 <audio>，不点就不下载这首歌。 */
+  const bgmRef = useRef<HTMLAudioElement | null>(null);
+  const [musicOn, setMusicOn] = useState(false);
+  /** 换了一首（或这个主题根本没配）就把正在响的停掉；卸载也走同一条清理。 */
+  useEffect(() => {
+    bgmRef.current?.pause();
+    bgmRef.current = null;
+    setMusicOn(false);
+    return () => {
+      bgmRef.current?.pause();
+      bgmRef.current = null;
+    };
+  }, [musicSrc]);
+
+  const toggleMusic = (): void => {
+    if (!musicSrc) return;
+    let audio = bgmRef.current;
+    if (!audio) {
+      audio = new Audio(musicSrc);
+      audio.loop = true;
+      audio.volume = BGM_VOLUME;
+      bgmRef.current = audio;
+    }
+    if (musicOn) {
+      audio.pause();
+      setMusicOn(false);
+      return;
+    }
+    // iOS 只认用户手势里的 play()：这条调用必须留在 click 同步栈上，不能再包一层 await。
+    void audio
+      .play()
+      .then(() => setMusicOn(true))
+      .catch(() => setMusicOn(false));
+  };
 
   useEffect(() => {
     /* 加载中整页只有加载件，页头还没挂上 —— 等它画出来再量。 */
@@ -144,6 +199,21 @@ export function GameListShell<G extends { slug: string; difficulty: number }>({
               />
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              {/* 背景音乐开关排在日夜模式前：默认关，点一下才播，再点暂停。主题没配音乐就整颗不画（v0.12.0）。 */}
+              {musicSrc ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9"
+                  aria-label={musicOn ? '关闭背景音乐' : '播放背景音乐'}
+                  aria-pressed={musicOn}
+                  title={musicOn ? '关闭背景音乐' : '播放背景音乐'}
+                  onClick={toggleMusic}
+                >
+                  {musicOn ? <EqualizerIcon /> : <Music className="h-4 w-4" />}
+                </Button>
+              ) : null}
               {/* 透明按钮（ghost）不加玻璃框：它本来就没有底色，罩一层只会多出一个没内容的框。 */}
               <ThemeToggle className="h-9 w-9" />
               {onWorkshop ? (
@@ -151,7 +221,7 @@ export function GameListShell<G extends { slug: string; difficulty: number }>({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="liquid-glass gap-1.5 text-xs sm:text-sm"
+                  className="gap-1.5 text-xs sm:text-sm"
                   /* 进工坊落到**概览**，不是地图：概览本来就回答「这个空间是什么、有什么」。
                      带上主题编码 —— 从 A 主题的列表页进工坊，该落到 A 的概览。 */
                   onClick={onWorkshop}

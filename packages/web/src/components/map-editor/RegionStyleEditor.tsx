@@ -56,7 +56,7 @@ export function RegionStyleEditor({
     onChange({ ...value, labelOffset: { ...value.labelOffset, ...patch } });
   };
 
-  /** The picker lists **concrete fonts** — whatever lives in `src/assets/fonts/` — plus 系统默认. Resolved once per render: the list is a build-time constant, so there is nothing to subscribe to. */
+  /** The picker lists **concrete fonts** — whatever lives in `fonts/` — plus 系统默认. Resolved once per render: the list is a build-time constant, so there is nothing to subscribe to. */
   const fontOptions = fontFamilyOptions(value.label.fontFamily);
 
   return (
@@ -124,8 +124,8 @@ export function RegionStyleEditor({
           label="字体"
           hint={
             hasBundledFonts()
-              ? 'Font — 区域名称文字使用的字体，可选项来自 packages/web/src/assets/fonts/；缺字时按系统回退链继续找。'
-              : 'Font — 目前只装了「系统默认」：把 .ttf / .otf 放进 packages/web/fonts-source/，跑 npm run fonts 裁字转成 woff2（命名如 WenKai-Bold.woff2），重新构建后即出现在这里。'
+              ? 'Font — 区域名称文字使用的字体，可选项来自 packages/web/fonts/；缺字时按系统回退链继续找。'
+              : 'Font — 目前只装了「系统默认」：把 .ttf / .otf 放进 packages/web/fonts/source/，跑 npm run fonts 裁字转成 woff2（命名如 WenKai-Bold.woff2），重新构建后即出现在这里。'
           }
         >
           <Select

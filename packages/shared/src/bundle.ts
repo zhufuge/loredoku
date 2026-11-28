@@ -175,6 +175,12 @@ export interface BundleManifestTheme {
    * 可选 —— 老包没有这个键，标题按页面缺省的衬线画。
    */
   fontFamily?: string;
+  /**
+   * 列表页背景音乐（v0.12.0）：`audio/<文件名>`，**包内相对路径**。音频与字体不同 ——
+   * 它不进 git，打包播放器时由 `scripts/bundleAssets.mjs` 从 `media/audio/` 塞进包。
+   * 可选 —— 没配音乐的主题没有这个键，列表页不画那颗按钮。
+   */
+  music?: string;
 }
 
 export interface BundleManifest {
@@ -229,6 +235,8 @@ export function buildBundleManifest(input: BuildBundleManifestInput): BundleMani
       ...(input.theme.gameList ? { gameList: input.theme.gameList } : {}),
       // 列表页标题的字体（v0.11.10），同理。
       ...(input.theme.fontFamily ? { fontFamily: input.theme.fontFamily } : {}),
+      // 列表页背景音乐（v0.12.0），同理。
+      ...(input.theme.music ? { music: input.theme.music } : {}),
     },
     games: input.games,
     assets: 'assets.json',

@@ -229,7 +229,7 @@ describe('EditorInfoDrawer — 区域信息框（v0.7.0）', () => {
       '#region-info-label-font-family',
     );
     expect(select).not.toBeNull();
-    // 第一项恒是「系统默认」；其余是 assets/fonts/ 里发现的字体。
+    // 第一项恒是「系统默认」；其余是 fonts/ 里发现的字体。
     expect(select?.options[0]?.value).toBe('system');
     expect(select?.options[0]?.textContent).toBe('系统默认');
     expect(select?.value).toBe(style.regionLabel.fontFamily);

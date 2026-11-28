@@ -2,6 +2,7 @@
  *  两种模式 URL 形状一致（不会 dev 能跑、build 404）；v0.11.1 起 `closeBundle` 再按路由落真 `index.html`（staticPages.mjs）。 */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readBundle } from './readBundle.mjs';
 import { playerPages, withTitle } from './staticPages.mjs';
 
@@ -17,8 +18,15 @@ const MIME = new Map([
   ['.svg', 'image/svg+xml'],
   ['.woff2', 'font/woff2'],
   ['.woff', 'font/woff'],
+  ['.mp3', 'audio/mpeg'],
+  ['.ogg', 'audio/ogg'],
+  ['.m4a', 'audio/mp4'],
+  ['.wav', 'audio/wav'],
   ['.txt', 'text/plain; charset=utf-8'],
 ]);
+
+/** 列表页背景音乐（v0.12.0）：音频**不进 git、也不在导出的 zip 里**，打播放器时从仓库这份目录补进包。 */
+const LOCAL_AUDIO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'audio');
 
 function mimeOf(relPath) {
   const dot = relPath.lastIndexOf('.');
@@ -28,6 +36,23 @@ function mimeOf(relPath) {
 export function bundleAssets(bundlePath) {
   let loaded = null;
 
+  /**
+   * 背景音乐（v0.12.0）：manifest 里写的是 `audio/<文件名>`，文件从 `packages/web/audio/` 补进包 ——
+   * build 的 `generateBundle` 与 dev 的中间件都只认 `files`，所以补在这里、两边一起生效。
+   * 包里已经有就不覆盖（手工塞过音频的包照用）。
+   */
+  const injectMusic = (bundle) => {
+    const rel = bundle.manifest.theme?.music;
+    if (!rel || bundle.files.has(rel)) return;
+    const from = path.join(LOCAL_AUDIO_DIR, path.basename(rel));
+    if (!existsSync(from)) {
+      throw new Error(
+        `主题「${bundle.code}」配了背景音乐 ${rel}，但 ${from} 不存在 —— 把音频放进 packages/web/audio/。`,
+      );
+    }
+    bundle.files.set(rel, readFileSync(from));
+  };
+
   /** 真正要用包的时候才读；`vite preview` 全程用不到（包已在 dist 里）。 */
   const load = () => {
     if (!bundlePath) {
@@ -35,7 +60,10 @@ export function bundleAssets(bundlePath) {
         '没有指定主题资源包：在仓库根 .env 里写 LOREDOKU_BUNDLE=<路径>，或用 --bundle=<路径> 临时覆盖。',
       );
     }
-    if (!loaded) loaded = readBundle(bundlePath);
+    if (!loaded) {
+      loaded = readBundle(bundlePath);
+      injectMusic(loaded);
+    }
     return loaded;
   };
 

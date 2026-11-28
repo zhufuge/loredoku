@@ -28,6 +28,9 @@ import {
   withLegacyImageKeys,
 } from './common';
 
+/** 列表页背景音乐的文件名：只要名字、不要路径 —— 文件住 `packages/web/media/audio/`，主题记的是「哪一首」。 */
+const AUDIO_FILE_PATTERN = /^[^\\/:*?"<>|]+\.(mp3|ogg|m4a|wav)$/i;
+
 /** 难度档位：`level` 是身份、落进 `games.difficulty`；`color` 缺省按内置五档（docs/v0.8.6.md §3）。 */
 export const themeDifficultyTierSchema = z
   .object({
@@ -145,6 +148,18 @@ const themeDataObjectSchema = z
       .string()
       .trim()
       .refine(isMapStyleFontFamilyName, '字体名不合法（不能含引号、逗号等字符）')
+      .optional(),
+    /**
+     * 列表页背景音乐（v0.12.0）：`packages/web/media/audio/` 里的文件名。缺了 = 不播、不画按钮。
+     */
+    music: z
+      .string()
+      .trim()
+      .max(96, '音频文件名最多 96 个字符')
+      .refine(
+        (value) => AUDIO_FILE_PATTERN.test(value),
+        '音频文件名不合法（形如 hlm_bgm_list.mp3，不能带路径）',
+      )
       .optional(),
     /**
      * 游戏列表页那两行字（「N 关可玩」/「已通过 N 关」）。缺了 = 内置。

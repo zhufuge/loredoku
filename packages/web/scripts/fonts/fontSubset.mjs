@@ -33,7 +33,7 @@ export function buildSubsetText(sources) {
   return Array.from(chars).sort((a, b) => a.codePointAt(0) - b.codePointAt(0)).join('');
 }
 
-/** 产物里需要裁剪的字体文件（Vite 把 `src/assets/fonts/*.woff2` 输出成带哈希的资源）。 */
+/** 产物里需要裁剪的字体文件（Vite 把 `fonts/*.woff2` 输出成带哈希的资源）。 */
 export function findFontAssets(bundle) {
   const found = [];
   for (const [fileName, output] of Object.entries(bundle)) {

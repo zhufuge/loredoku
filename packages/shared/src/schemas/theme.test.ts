@@ -375,6 +375,29 @@ describe('themeDataSchema.gameList（v0.11.6）', () => {
   });
 });
 
+/** v0.12.0：列表页背景音乐只记文件名（文件住 `packages/web/media/audio/`，不进 git）。 不写 = 这个主题没有音乐，列表页不画那颗按钮。 */
+describe('themeDataSchema.music（v0.12.0）', () => {
+  it('不写就是没有，老主题原样合法', () => {
+    expect(themeDataSchema.parse({ version: 1 }).music).toBeUndefined();
+  });
+
+  it('收文件名，四种能播的扩展名都认', () => {
+    for (const file of ['hlm_bgm_list.mp3', 'a.ogg', 'b.m4a', 'c.wav', 'D.MP3']) {
+      expect(themeDataSchema.parse({ version: 1, music: file }).music).toBe(file);
+    }
+  });
+
+  it('两头的空白削掉', () => {
+    expect(themeDataSchema.parse({ version: 1, music: '  hlm.mp3 ' }).music).toBe('hlm.mp3');
+  });
+
+  it('不收路径、也不收不是音频的文件名 —— 那会让主题指向包外或被当成别的东西', () => {
+    for (const bad of ['audio/hlm.mp3', '..\\hlm.mp3', 'C:\\music\\a.mp3', 'hlm.png', 'hlm', '']) {
+      expect(themeDataSchema.safeParse({ version: 1, music: bad }).success).toBe(false);
+    }
+  });
+});
+
 /**
  * 改文字走单独的 PATCH（与换图分开），至少要给一项 —— 空补丁不该发出请求。
  */

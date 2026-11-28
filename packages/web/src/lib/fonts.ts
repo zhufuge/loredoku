@@ -4,12 +4,12 @@ import {
   isMapStyleFontFamilyKey,
 } from '@loredoku/shared';
 
-/** v0.7.4 (docs/v0.7.4.md §2): the fonts the region-label picker offers. Only `woff2` / `woff` are read: raw `ttf` / `otf` must go through `npm run fonts` first (they are tens of MB, and the label picker does not need 20k glyphs). */
+/** v0.7.4 (docs/v0.7.4.md §2): the fonts the region-label picker offers. Only `woff2` / `woff` are read: raw `ttf` / `otf` must go through `npm run fonts` first (they are tens of MB, and the label picker does not need 20k glyphs). The directory is `packages/web/fonts/` (sources in `fonts/source/`); audio lives next door in `packages/web/audio/`. */
 
 export interface BundledFontFace {
   /** CSS family name, derived from the file name. */
   family: string;
-  /** File name as it sits in `src/assets/fonts/`, for debugging. */
+  /** File name as it sits in `fonts/`, for debugging. */
   file: string;
   weight: number;
   style: 'normal' | 'italic';
@@ -108,8 +108,8 @@ export function parseFontFileName(
   return family.length > 0 ? { family, weight, style } : null;
 }
 
-/** 目录里所有字体文件 → 哈希后的 URL。 `eager` + `?url`：构建时就确定下来，不额外发请求去列目录； 也因此这是**构建 期**清单 —— 新丢进目录的字体要重新构建（dev 下 Vite 会自己 HMR）才会出现。 只收 `woff2` / `woff`：`ttf` / `otf` 会让 `dist/` 直接背上一份未压缩的源文件 （霞鹜文楷的 TTF 是 24.7 MB）。 它们该走 `npm run fonts`（`scripts/build-fonts.mjs`）， 裁完字再以 woff2 落进这里 —— 同款字体裁到 GB2312 一级是 925 KB。 */
-const FONT_URLS = import.meta.glob('../assets/fonts/*.{woff2,woff}', {
+/** 目录里所有字体文件 → 哈希后的 URL。 `eager` + `?url`：构建时就确定下来，不额外发请求去列目录； 也因此这是**构建 期**清单 —— 新丢进目录的字体要重新构建（dev 下 Vite 会自己 HMR）才会出现。 只收 `woff2` / `woff`：`ttf` / `otf` 会让 `dist/` 直接背上一份未压缩的源文件 （霞鹜文楷的 TTF 是 24.7 MB）。 它们该走 `npm run fonts`（`scripts/fonts/build-fonts.mjs`）， 裁完字再以 woff2 落进这里 —— 同款字体裁到 GB2312 一级是 925 KB。 */
+const FONT_URLS = import.meta.glob('../../fonts/*.{woff2,woff}', {
   eager: true,
   query: '?url',
   import: 'default',

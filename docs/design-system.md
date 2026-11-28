@@ -164,7 +164,7 @@ v0.7.9 §3：从 8px 压到 6px —— 8px 圆角配通用投影是 SaaS 卡片�
   `scripts/build-fonts.mjs` 裁字集，运行时由 `import.meta.glob` 扫目录发现。
 - 系统栈：`system` / `sans` / `serif` / `kai` / `mono`，只有 `system` 还在选择器里，
   另四个保留是为了老草稿还能画。
-- 加字 / 加字体的操作见 `packages/web/src/assets/fonts/README.md`。
+- 加字 / 加字体的操作见 `packages/web/fonts/README.md`。
 
 ### 1.4 阴影
 

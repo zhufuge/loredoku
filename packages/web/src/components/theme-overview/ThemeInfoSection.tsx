@@ -8,6 +8,7 @@ import { ColorField } from '@/components/ui/color-input';
 import { FormField, FormGrid } from '@/components/ui/form-section';
 import { useUpdateTheme } from '@/hooks/useThemes';
 import { fontFamilyLabel, fontFamilyOptions } from '@/lib/fonts';
+import { audioFileOptions } from '@/lib/audio';
 import { CardHead } from './ThemeOverviewParts';
 import { useThemeSection } from './ThemeSections';
 
@@ -22,6 +23,8 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
   const [accent, setAccent] = useState<string | null>(theme.data.accent ?? null);
   /** 空串 = 写这个键：列表页标题回落到页面自己的衬线。 */
   const [fontFamily, setFontFamily] = useState(theme.data.fontFamily ?? '');
+  /** 空串 = 不写这个键：列表页没有背景音乐，也就不画那颗按钮。 */
+  const [music, setMusic] = useState(theme.data.music ?? '');
   const update = useUpdateTheme(theme.code, '基本信息');
 
   // 主题在别处更新（或保存成功回来）时，草稿重新对齐。
@@ -30,19 +33,22 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
     setDescription(theme.description ?? '');
     setAccent(theme.data.accent ?? null);
     setFontFamily(theme.data.fontFamily ?? '');
-  }, [theme.name, theme.description, theme.data.accent, theme.data.fontFamily]);
+    setMusic(theme.data.music ?? '');
+  }, [theme.name, theme.description, theme.data.accent, theme.data.fontFamily, theme.data.music]);
 
   const dirty =
     name !== theme.name ||
     description !== (theme.description ?? '') ||
     accent !== (theme.data.accent ?? null) ||
-    fontFamily !== (theme.data.fontFamily ?? '');
+    fontFamily !== (theme.data.fontFamily ?? '') ||
+    music !== (theme.data.music ?? '');
 
   function restore(): void {
     setName(theme.name);
     setDescription(theme.description ?? '');
     setAccent(theme.data.accent ?? null);
     setFontFamily(theme.data.fontFamily ?? '');
+    setMusic(theme.data.music ?? '');
   }
 
   async function submit(): Promise<void> {
@@ -51,6 +57,8 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
     else delete data['accent'];
     if (fontFamily) data['fontFamily'] = fontFamily;
     else delete data['fontFamily'];
+    if (music) data['music'] = music;
+    else delete data['music'];
     try {
       await update.mutateAsync({
         name: name.trim(),
@@ -70,6 +78,15 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
   ];
   if (fontFamily && !fontOptions.some((option) => option.value === fontFamily)) {
     fontOptions.push({ value: fontFamily, label: `${fontFamilyLabel(fontFamily)}（当前）` });
+  }
+
+  /** 「无」= 不写这个键：没配过音乐的主题与明确选了「无」的主题长得一样。 */
+  const musicOptions = [
+    { value: '', label: '无（列表页不显示音乐按钮）' },
+    ...audioFileOptions().map((file) => ({ value: file, label: file })),
+  ];
+  if (music && !musicOptions.some((option) => option.value === music)) {
+    musicOptions.push({ value: music, label: `${music}（当前）` });
   }
 
   useThemeSection(
@@ -147,6 +164,25 @@ export function ThemeInfoSection({ theme }: { theme: Theme }): JSX.Element {
             <span className="block text-xs text-muted-foreground">
               预览：
               <span style={{ fontFamily: fontFamilyStack(fontFamily || 'serif') }}>{theme.name}</span>
+            </span>
+          </div>
+        </FormField>
+        <FormField label="游戏列表音乐" htmlFor="theme-music" wide>
+          <div className="space-y-1.5">
+            <Select
+              id="theme-music"
+              value={music}
+              onChange={(event) => setMusic(event.target.value)}
+              className="h-10 w-56 text-sm"
+            >
+              {musicOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+            <span className="block text-xs text-muted-foreground">
+              音频放在 packages/web/audio/（不进 git）；默认无 —— 没有音乐的主题，列表页不画那颗按钮。
             </span>
           </div>
         </FormField>

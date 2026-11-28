@@ -506,6 +506,12 @@ export interface ThemeData {
    * （`system` / `serif` …）或 `assets/fonts/` 里的具体字族名；缺失 = 页面自己的衬线缺省。
    */
   fontFamily?: string;
+  /**
+   * v0.12.0：游戏列表页的**背景音乐**，值是 `packages/web/media/audio/` 里的**文件名**
+   * （如 `hlm_bgm_list.mp3`）—— 主题只记名字，文件跟构建走。缺失 = 这个主题没有音乐，
+   * 列表页页头不画那颗按钮（默认就是没有）。
+   */
+  music?: string;
 }
 
 /**

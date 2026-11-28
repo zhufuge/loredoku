@@ -226,7 +226,7 @@
     font-synthesis-weight: none;
   }
 
-  /* 品牌字标（`BrandLogo`）用的字体：产物由 `npm run fonts` 从 `fonts-source/` 裁出，
+  /* 品牌字标（`BrandLogo`）用的字体：产物由 `npm run fonts` 从 `fonts/source/` 裁出，
      和其他自带字体同一个目录、同一条注册链。回退链给等宽，字还没到的时候宽度和字距都不跳。 */
   .font-brand {
     font-family: 'Courier Prime Sans', ui-monospace, 'Courier New', monospace;
@@ -851,6 +851,40 @@
     --link-hole: 32;
     transition: --link-hole var(--motion-tint) var(--motion-ease-spread);
   }
+
+  /* 背景音乐播放中的图标（v0.12.0）：三条竖线错拍起伏。高度读父级的百分比，
+     错拍靠负的 animation-delay —— 三条从不同相位起跳，不会整齐地一起呼吸。 */
+  .bgm-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .bgm-eq > span {
+    width: 2px;
+    height: 30%;
+    border-radius: 999px;
+    background-color: currentColor;
+    animation: bgm-eq-bar 900ms ease-in-out infinite alternate;
+  }
+
+  .bgm-eq > span:nth-child(2) {
+    animation-delay: -300ms;
+  }
+
+  .bgm-eq > span:nth-child(3) {
+    animation-delay: -600ms;
+  }
+
+  @keyframes bgm-eq-bar {
+    from {
+      height: 30%;
+    }
+    to {
+      height: 100%;
+    }
+  }
 }
 
 /* 主题切换过渡窗口（v0.7.10）：临时属性而非常驻 transition，180ms，须与 --motion-base 对齐。
@@ -887,6 +921,23 @@ html[data-theme-transition] *::after {
   .animate-pulse {
     animation-duration: 2.4s !important;
     animation-iteration-count: infinite !important;
+  }
+
+  /* 播放图标在减少动态下停成三根不同高的静止柱：* 规则会把它压回 30% 等高，看着像没在响。 */
+  .bgm-eq > span {
+    animation: none !important;
+  }
+
+  .bgm-eq > span:nth-child(1) {
+    height: 50%;
+  }
+
+  .bgm-eq > span:nth-child(2) {
+    height: 100%;
+  }
+
+  .bgm-eq > span:nth-child(3) {
+    height: 70%;
   }
 
   /* 落花是纯装饰，减少动态下整层不画：留着只会是 30 片静止的花定在半空。 */

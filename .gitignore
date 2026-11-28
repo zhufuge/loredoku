@@ -32,10 +32,13 @@ packages/server/storage/uploads/**
 !packages/server/storage/uploads/.gitkeep
 !packages/server/storage/uploads/cards/
 
-# 字体源文件（几十 MB 的 TTF/OTF）：由 npm run fonts 裁成 src/assets/fonts/ 里的 woff2，
-# 仓库只收裁好的那一份
-packages/web/fonts-source/*.ttf
-packages/web/fonts-source/*.otf
+# 大体积素材（见各自目录的 README）：
+# · 字体源文件几十 MB 的 TTF/OTF，由 npm run fonts 裁成 packages/web/fonts/ 里的 woff2，仓库只收裁好的那份
+# · 音频（列表页背景音乐）：版权与体积都不该进仓库，打主题包 / 本地开发时放进 packages/web/audio/
+packages/web/fonts/source/*.ttf
+packages/web/fonts/source/*.otf
+packages/web/audio/*
+!packages/web/audio/README.md
 
 # editor / os
 .vscode/*

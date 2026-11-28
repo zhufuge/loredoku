@@ -1,11 +1,25 @@
-# 区域标签字体
+# web 的字体
 
-这个目录里的 `.woff2` / `.woff`，会自动出现在
+```
+packages/web/
+  fonts/
+    *.woff2            ← 产物，**进 git**，被打包
+    source/*.ttf|otf   ← 源文件，**不进 git**
+  scripts/fonts/       ← 裁字脚本 + 补字清单
+```
 
+目录里有什么，界面就能选什么 —— 加文件、重新构建即可，不用改代码。清单是构建期扫的
+（`src/lib/fonts.ts` 的 `import.meta.glob`）。
+
+`fonts/` 里的 `.woff2` / `.woff` 会自动出现在
+
+- 主题页 → 基本信息 → **主题字体**
 - 地图编辑器 → 地图基本信息 → 区域 → **区域标签 → 字体**
 - 地图编辑器 → 区域信息 → **字体**
 
-的下拉里。**不需要改任何代码**，加文件、重新构建（dev 下 Vite 会自动重扫）即可。
+的下拉里。
+
+界面自带的小图（logo、花瓣）在 `src/assets/`，不属于「作者往里丢文件」的那类，别放混。
 
 ## 别直接丢 `.ttf`
 
@@ -13,22 +27,13 @@
 进每个付费玩家的首屏。同款字体按 GB2312 一级裁字后是 **925 KB**，整款只转 woff2
 不裁字是 7.7 MB —— 裁字才是数量级上的那一刀。
 
-所以分成两个目录：
-
-```
-packages/web/
-  fonts-source/                 ← 源文件，.ttf / .otf，**不进 git**（.gitignore）
-    霞鹜文楷-Regular.ttf
-  src/assets/fonts/             ← 产物，.woff2，进 git，被打包
-    霞鹜文楷-Regular.woff2
-    README.md
-```
+所以源文件和产物分两个位置（`source/` 不进 git）。
 
 ## 加一款字体
 
 ```bash
 # 1. 放源文件（文件名就是字体名 + 字重，见下）
-cp ~/Downloads/LXGWWenKai-Regular.ttf packages/web/fonts-source/
+cp ~/Downloads/LXGWWenKai-Regular.ttf packages/web/fonts/source/
 
 # 2. 裁字 + 转 woff2
 npm run fonts --workspace @loredoku/web
@@ -56,7 +61,7 @@ charset=common + 补字 4
 
 ```bash
 npm run fonts --workspace @loredoku/web -- --charset gb2312
-npm run fonts --workspace @loredoku/web -- --charset file:packages/web/fonts-source/chars.txt
+npm run fonts --workspace @loredoku/web -- --charset file:packages/web/fonts/source/chars.txt
 npm run fonts --workspace @loredoku/web -- --budget 600 --strict   # 超 600 KB 就报错退出
 ```
 
@@ -68,7 +73,7 @@ npm run fonts --workspace @loredoku/web -- --budget 600 --strict   # 超 600 KB 
 ### 补字（推荐，别为此换整档）
 
 `common` 只覆盖 GB2312 **一级**（3755 字），一级之外的字一律被裁掉 —— 「薇」就是这么
-丢的（`薇` 在二级）。这类零散缺字的正确解法是往 **`packages/web/scripts/font-extra-chars.txt`**
+丢的（`薇` 在二级）。这类零散缺字的正确解法是往 **`packages/web/scripts/fonts/font-extra-chars.txt`**
 里加一行，然后重跑：
 
 ```bash
@@ -120,7 +125,7 @@ npm run fonts --workspace @loredoku/web
 
 - **授权**：确认可商用、可 web 嵌入 / 自托管。霞鹜文楷是 OFL-1.1，允许嵌入与再分发，
   但**必须随产物保留它的授权声明** —— 把字体包里自带的 `OFL.txt` 原样放进
-  `src/assets/fonts/OFL.txt`（或合并进项目的第三方声明）。仓库里目前只放了裁剪后的
+  `fonts/OFL.txt`（或合并进项目的第三方声明）。仓库里目前只放了裁剪后的
   woff2，这份声明还需要补。很多「免费」中文字体只允许桌面使用，别默认都能自托管。
 - **体积**：裁完仍然超过 MB 级的，说明默认字集对你太大 —— 换 `file:` 字表，或者按
   §2.6 的「按需子集」上服务端。
